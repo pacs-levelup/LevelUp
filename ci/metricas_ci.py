@@ -46,28 +46,42 @@ def leer_jacoco(archivo):
             "ramas": pct(sumas["BRANCH_COVERED"], sumas["BRANCH_MISSED"])}
 
 
-def leer_newman(archivo):
-    """Resumen de las pruebas de API (Newman). None si no se ejecutaron."""
-    if not archivo or not os.path.exists(archivo):
+def leer_newman(archivos):
+    """Resumen de las pruebas de API (Newman), sumando todas las colecciones.
+    archivos: rutas separadas por coma. None si no se ejecutó ninguna."""
+    tot = {"peticiones": 0, "aserciones": 0, "fallaron": 0, "colecciones": [], "fallidas": []}
+    for archivo in [x for x in (archivos or "").split(",") if x]:
+        if not os.path.exists(archivo):
+            continue
+        try:
+            with open(archivo) as f:
+                run = json.load(f)
+        except Exception:
+            continue
+        nombre = run.get("collection", {}).get("info", {}).get("name", os.path.basename(archivo))
+        etiqueta = "Integración" if "integracion" in archivo.lower() else "Seguridad"
+        run = run["run"]
+        st = run.get("stats", {})
+        asr, req = st.get("assertions", {}), st.get("requests", {})
+        a_tot, a_mal = asr.get("total", 0), asr.get("failed", 0)
+        tot["peticiones"] += req.get("total", 0)
+        tot["aserciones"] += a_tot
+        tot["fallaron"] += a_mal
+        tot["colecciones"].append({"nombre": etiqueta, "peticiones": req.get("total", 0),
+                                   "aserciones": a_tot, "fallaron": a_mal})
+        for fa in run.get("failures", []):
+            err, src = fa.get("error", {}), fa.get("source", {})
+            tot["fallidas"].append({
+                "coleccion": etiqueta,
+                "peticion": src.get("name", ""),
+                "asercion": err.get("test") or err.get("name", ""),
+                "mensaje": (err.get("message") or "")[:200],
+            })
+    if not tot["colecciones"]:
         return None
-    try:
-        with open(archivo) as f:
-            run = json.load(f)["run"]
-    except Exception:
-        return None
-    st = run.get("stats", {})
-    asr, req = st.get("assertions", {}), st.get("requests", {})
-    fallidas = []
-    for fa in run.get("failures", []):
-        err, src = fa.get("error", {}), fa.get("source", {})
-        fallidas.append({
-            "peticion": src.get("name", ""),
-            "asercion": err.get("test") or err.get("name", ""),
-            "mensaje": (err.get("message") or "")[:200],
-        })
-    total, fallaron = asr.get("total", 0), asr.get("failed", 0)
-    return {"peticiones": req.get("total", 0), "aserciones": total, "pasaron": total - fallaron,
-            "fallaron": fallaron, "fallidas": fallidas[:40]}
+    tot["pasaron"] = tot["aserciones"] - tot["fallaron"]
+    tot["fallidas"] = tot["fallidas"][:60]
+    return tot
 
 
 def historial_anterior(pages_url):

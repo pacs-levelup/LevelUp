@@ -1,6 +1,7 @@
 # Pruebas de API de Seguridad (PACS-138)
 
 - `LevelUp_Seguridad.postman_collection.json`: casos CP-SEG del documento SQA-CP-LEVELUP-2026-005-SEG.
+- `LevelUp_Integracion_ES.postman_collection.json` (Tester): integración de HU1 y RNF 2.2.1 trazable a la tabla ES (acta P1, PACS-170).
 - `entorno-ci.json`: entorno que usa el pipeline. El admin y su clave son **datos de prueba ficticios**
   de `Backend/src/main/java/LevelUp/Data/usuarios.json` (PACS-168: se quitaron los datos personales reales).
 

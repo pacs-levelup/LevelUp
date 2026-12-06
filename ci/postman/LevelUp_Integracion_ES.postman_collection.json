@@ -1,0 +1,823 @@
+{
+  "info": {
+    "_postman_id": "3f0c2a3e-6c1b-4a58-9d57-7a1d0a5e1c01",
+    "name": "Level Up · Integración HU1 y RNF 2.2.1 trazable a ES (PACS-138)",
+    "description": "Pruebas de integración por API (caja negra y gris) trazables a la tabla de especificaciones ES-xxx (acta P1, PACS-170). Complementa LevelUp_Seguridad. Criterios del acta: clave de al menos 8 caracteres con mayúscula y símbolo; dominio ucab.edu.ve o subdominio; 400 por validación y 409 por duplicado; solo el admin lista usuarios. Usa el mismo entorno (baseUrl, adminCorreo, adminClave). Las fallas confirman defectos ya registrados en Jira.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Preparación",
+      "item": [
+        {
+          "name": "Login admin de prueba (entorno)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{adminCorreo}}\",\n  \"clave\": \"{{adminClave}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Registro (HU1)",
+      "item": [
+        {
+          "name": "IT-ES-002 Registro con clave de 8 caracteres válida (límite)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{c1}}\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = Date.now();",
+                  "pm.collectionVariables.set('ts', String(t));",
+                  "pm.collectionVariables.set('c1', `ies.1.${t}@est.ucab.edu.ve`);",
+                  "pm.collectionVariables.set('c2', `ies.2.${t}@est.ucab.edu.ve`);",
+                  "pm.collectionVariables.set('c3', `ies.3.${t}@est.ucab.edu.ve`);",
+                  "pm.collectionVariables.set('c4', `ies.4.${t}@est.ucab.edu.ve`);",
+                  "pm.collectionVariables.set('cMay', `ies.m.${t}@est.ucab.edu.ve`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));",
+                  "pm.test('La respuesta no trae la clave', () => pm.expect(pm.response.text()).to.not.include('Abcdef1!'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-003 Registro con clave de 9 caracteres (mínimo 8, acta P1)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{c2}}\",\n  \"clavePlana\": \"Abcdefg1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-001 Clave de 7 caracteres se rechaza con 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ies.001.{{ts}}@est.ucab.edu.ve\",\n  \"clavePlana\": \"Abcde1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-005 Clave sin símbolo se rechaza con 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ies.005.{{ts}}@est.ucab.edu.ve\",\n  \"clavePlana\": \"Abcdefg1\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-007 Clave sin mayúscula ni símbolo se rechaza con 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ies.007.{{ts}}@est.ucab.edu.ve\",\n  \"clavePlana\": \"abcdefg1\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-012 Correo de dominio ajeno (gmail) se rechaza con 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ies.012.{{ts}}@gmail.com\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-013a Dominio engañoso evilucab.edu.ve se rechaza con 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ies.013a@evilucab.edu.ve\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-013b Dominio engañoso ucab.edu.ve.evil.com se rechaza con 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ies.013b@ucab.edu.ve.evil.com\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-017 Nombre vacío se rechaza con 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"ies.017.{{ts}}@est.ucab.edu.ve\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-018 Correo vacío se rechaza con 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 400', () => pm.expect(pm.response.code).to.be.oneOf([400]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-019 Un anónimo no puede registrarse como admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{c4}}\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"admin\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('No se crea con rol admin', () => { const j = pm.response.code === 201 ? pm.response.json() : {}; pm.expect(j.rol).to.not.equal('admin'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-016a Registro de correo en minúsculas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{cMay}}\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 201', () => pm.expect(pm.response.code).to.be.oneOf([201]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-016b Mismo correo con mayúsculas responde 409 (no distingue mayúsculas)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{cMayUp}}\",\n  \"clavePlana\": \"Abcdef1!\",\n  \"rol\": \"user\",\n  \"nombre\": \"Prueba\",\n  \"apellido\": \"SQA\",\n  \"numero\": \"+584141234567\",\n  \"direccion\": \"UCAB\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('cMayUp', pm.collectionVariables.get('cMay').toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 409', () => pm.expect(pm.response.code).to.be.oneOf([409]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Login (HU1)",
+      "item": [
+        {
+          "name": "IT-ES-032 Login con credenciales correctas devuelve 200 y token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{c1}}\",\n  \"clave\": \"Abcdef1!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Trae un token', () => pm.expect(pm.response.json().token).to.be.a('string').and.not.empty);",
+                  "pm.collectionVariables.set('tokenU', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-033 Login con clave incorrecta responde 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{c1}}\",\n  \"clave\": \"Incorrecta#1\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+                  "pm.collectionVariables.set('cuerpoClaveMala', pm.response.text());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-034 Correo inexistente responde igual que clave incorrecta (no enumera usuarios)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"nadie.{{c1}}\",\n  \"clave\": \"Incorrecta#1\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+                  "pm.test('Mismo cuerpo que clave incorrecta', () => pm.expect(pm.response.text()).to.equal(pm.collectionVariables.get('cuerpoClaveMala')));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Roles y 401/403 (RNF 2.2.1)",
+      "item": [
+        {
+          "name": "IT-ES-026a El admin lista usuarios (200) y la respuesta no trae clave ni hash",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenAdmin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+                  "pm.test('Sin clave ni hash bcrypt', () => { const t = pm.response.text(); pm.expect(t.toLowerCase()).to.not.include('\"clave'); pm.expect(t).to.not.include('$2'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-026b Un usuario común no lista usuarios (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenU}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 403', () => pm.expect(pm.response.code).to.be.oneOf([403]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "IT-ES-026c Un anónimo no lista usuarios (401 o 403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde 401 o 403', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "ts",
+      "value": ""
+    },
+    {
+      "key": "c1",
+      "value": ""
+    },
+    {
+      "key": "c2",
+      "value": ""
+    },
+    {
+      "key": "c3",
+      "value": ""
+    },
+    {
+      "key": "c4",
+      "value": ""
+    },
+    {
+      "key": "cMay",
+      "value": ""
+    },
+    {
+      "key": "cMayUp",
+      "value": ""
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenU",
+      "value": ""
+    },
+    {
+      "key": "cuerpoClaveMala",
+      "value": ""
+    }
+  ]
+}
