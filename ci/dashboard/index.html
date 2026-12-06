@@ -13,7 +13,7 @@
   h1 { font-size: 22px; margin: 0 0 4px; }
   .sub { color: var(--sub); font-size: 14px; margin-bottom: 20px; }
   .estado { display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:12px; color:#fff; font-weight:600; font-size:18px; margin-bottom:16px; }
-  .estado.ok { background: var(--ok); } .estado.fallo { background: var(--bad); }
+  .estado.ok { background: var(--ok); color:#fff; } .estado.fallo { background: var(--bad); color:#fff; }
   .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:16px; }
   .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
   .kpi .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -68,7 +68,8 @@ async function cargar() {
     $("hist").innerHTML = h.slice().reverse().map(x => `<tr><td>${new Date(x.fecha).toLocaleString("es")}</td><td>${esc(x.commit)}</td><td class="${x.estado === "ok" ? "ok" : "bad"}">${x.estado}</td><td>${x.pruebas.total}</td><td>${x.pruebas.fallaron + x.pruebas.errores}</td><td>${pct(x.cobertura && x.cobertura.instrucciones)}</td></tr>`).join("");
     const vals = h.map(x => x.pruebas.fallaron + x.pruebas.errores), max = Math.max(1, ...vals);
     const pts = vals.map((v, i) => `${vals.length > 1 ? i * 600 / (vals.length - 1) : 300},${110 - v / max * 100}`).join(" ");
-    $("graf").innerHTML = `<polyline points="${pts}" fill="none" stroke="#c53030" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+    const puntos = vals.map((v, i) => { const x = vals.length > 1 ? i * 600 / (vals.length - 1) : 300, y = 110 - v / max * 100; return `<circle cx="${x}" cy="${y}" r="4" fill="${v ? "#c53030" : "#1f8a4c"}"><title>${v} fallo(s)</title></circle>`; }).join("");
+    $("graf").innerHTML = `<polyline points="${pts}" fill="none" stroke="#c53030" stroke-width="2.5" vector-effect="non-scaling-stroke"/>` + puntos;
   } catch (err) { $("meta").textContent = "Todavía no hay métricas publicadas."; }
 }
 cargar(); setInterval(cargar, 20000);
