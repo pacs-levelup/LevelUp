@@ -1,6 +1,7 @@
 package LevelUp.Controlador;
 
 // Modelos
+import LevelUp.Configuracion.RutasDatos;
 import LevelUp.AccesoJSON.AcessoCarritoJSON;
 import LevelUp.Modelo.Carrito;
 import LevelUp.Modelo.ItemCarrito;
@@ -35,9 +36,9 @@ public class CarritoControlador {
 
     public CarritoControlador() {
         // Asegúrate que las rutas a tus archivos de datos son correctas
-        this.AcessoCarrito = new AcessoCarritoJSON("/Users/jose/Desktop/Uni/LevelUp/Backend/src/main/java/LevelUp/Data/carritos.json");
-        this.AcessoProducto = new AcessoProductoJSON("/Users/jose/Desktop/Uni/LevelUp/Backend/src/main/java/LevelUp/Data/productos.json");
-        this.AcessoVenta = new AcessoVentaJSON("/Users/jose/Desktop/Uni/LevelUp/Backend/src/main/java/LevelUp/Data/ventas.json"); // <-- NUEVO
+        this.AcessoCarrito = new AcessoCarritoJSON(RutasDatos.archivo("carritos.json"));
+        this.AcessoProducto = new AcessoProductoJSON(RutasDatos.archivo("productos.json"));
+        this.AcessoVenta = new AcessoVentaJSON(RutasDatos.archivo("ventas.json")); // <-- NUEVO
     }
 
     /**

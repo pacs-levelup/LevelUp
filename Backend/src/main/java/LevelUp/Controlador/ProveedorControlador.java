@@ -1,5 +1,6 @@
 package LevelUp.Controlador;
 
+import LevelUp.Configuracion.RutasDatos;
 import LevelUp.AccesoJSON.AcessoProveedorJSON;
 import LevelUp.Modelo.Proveedor; // <-- IMPORT CORREGIDO
 import org.springframework.http.HttpStatus;
@@ -17,7 +18,7 @@ public class ProveedorControlador {
 
     public ProveedorControlador() {
         // Asegúrate que esta ruta es correcta
-        this.Acesso = new AcessoProveedorJSON("/Users/jose/Desktop/Uni/LevelUp/Backend/src/main/java/LevelUp/Data/proovedores.json");
+        this.Acesso = new AcessoProveedorJSON(RutasDatos.archivo("proovedores.json"));
     }
 
     // --- DTOs (Data Transfer Objects) para Proveedores ---

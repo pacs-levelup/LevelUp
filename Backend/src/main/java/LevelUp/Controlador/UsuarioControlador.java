@@ -1,5 +1,6 @@
 package LevelUp.Controlador;
 
+import LevelUp.Configuracion.RutasDatos;
 import LevelUp.AccesoJSON.AcessoUsuarioJSON;
 import LevelUp.Modelo.Usuario;
 import LevelUp.Seguridad.JwtService;
@@ -23,7 +24,7 @@ public class UsuarioControlador {
     private JwtService jwtService;
 
     public UsuarioControlador() {
-        this.Acesso = new AcessoUsuarioJSON("/Users/jose/Desktop/Uni/LevelUp/Backend/src/main/java/LevelUp/Data/usuarios.json");
+        this.Acesso = new AcessoUsuarioJSON(RutasDatos.archivo("usuarios.json"));
     }
 
     // --- DTOs (Data Transfer Objects) COMPLETOS ---
