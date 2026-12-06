@@ -1,6 +1,6 @@
 """PACS-139 / PACS-142: convierte los reportes de pruebas en metricas.json para el dashboard.
 
-Lee los XML de Surefire y el CSV de JaCoCo, y escribe:
+Lee los XML de Surefire, el CSV de JaCoCo y el JSON de Newman (PACS-138), y escribe:
   sitio/metricas.json   -> estado de la última ejecución del pipeline
   sitio/historial.json  -> últimas 50 ejecuciones (para ver la tendencia)
 """
@@ -46,6 +46,30 @@ def leer_jacoco(archivo):
             "ramas": pct(sumas["BRANCH_COVERED"], sumas["BRANCH_MISSED"])}
 
 
+def leer_newman(archivo):
+    """Resumen de las pruebas de API (Newman). None si no se ejecutaron."""
+    if not archivo or not os.path.exists(archivo):
+        return None
+    try:
+        with open(archivo) as f:
+            run = json.load(f)["run"]
+    except Exception:
+        return None
+    st = run.get("stats", {})
+    asr, req = st.get("assertions", {}), st.get("requests", {})
+    fallidas = []
+    for fa in run.get("failures", []):
+        err, src = fa.get("error", {}), fa.get("source", {})
+        fallidas.append({
+            "peticion": src.get("name", ""),
+            "asercion": err.get("test") or err.get("name", ""),
+            "mensaje": (err.get("message") or "")[:200],
+        })
+    total, fallaron = asr.get("total", 0), asr.get("failed", 0)
+    return {"peticiones": req.get("total", 0), "aserciones": total, "pasaron": total - fallaron,
+            "fallaron": fallaron, "fallidas": fallidas[:40]}
+
+
 def historial_anterior(pages_url):
     if not pages_url:
         return []
@@ -59,6 +83,7 @@ def historial_anterior(pages_url):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--backend", default="Backend")
+    p.add_argument("--newman", default="")
     p.add_argument("--salida", default="sitio")
     a = p.parse_args()
 
@@ -76,6 +101,8 @@ def main():
         "tasa_fallos": round(100 * problemas / pruebas["total"], 1) if pruebas["total"] else None,
         "cobertura": cobertura,
         "fallidas": fallidas[:30],
+        # Informativo: no cambia "estado" (ese lo deciden las pruebas unitarias).
+        "api": leer_newman(a.newman),
     }
 
     os.makedirs(a.salida, exist_ok=True)
@@ -83,6 +110,8 @@ def main():
         json.dump(metricas, f, ensure_ascii=False, indent=2)
     resumen = {k: metricas[k] for k in ("fecha", "commit", "rama", "estado", "tasa_fallos", "cobertura")}
     resumen["pruebas"] = pruebas
+    if metricas["api"]:
+        resumen["api"] = {k: metricas["api"][k] for k in ("aserciones", "fallaron")}
     historial = (historial_anterior(os.environ.get("PAGES_URL")) + [resumen])[-50:]
     with open(os.path.join(a.salida, "historial.json"), "w") as f:
         json.dump(historial, f, ensure_ascii=False, indent=2)

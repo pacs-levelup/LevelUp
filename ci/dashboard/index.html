@@ -26,6 +26,7 @@
   .bad { color: var(--bad); font-weight:600; } .ok { color: var(--ok); font-weight:600; }
   a { color: inherit; }
   svg { width:100%; height:120px; display:block; }
+  .nota { color: var(--sub); font-size: 13px; margin-bottom: 10px; }
 </style>
 </head>
 <body>
@@ -44,8 +45,17 @@
   <div class="card"><h2>Tendencia (últimas ejecuciones): pruebas fallidas</h2><svg id="graf" viewBox="0 0 600 120" preserveAspectRatio="none"></svg></div>
   <div class="card"><h2>Pruebas que fallan en la última ejecución</h2>
     <table><thead><tr><th>Clase</th><th>Prueba</th><th>Mensaje</th></tr></thead><tbody id="fallidas"></tbody></table></div>
+  <div class="card"><h2>Pruebas de API de Seguridad (Newman)</h2>
+    <div class="nota">Informativo: estas fallas confirman defectos de seguridad ya registrados en Jira y no ponen el pipeline en rojo.</div>
+    <div class="grid">
+      <div class="kpi"><div class="v" id="apiReq">—</div><div class="l">Peticiones</div></div>
+      <div class="kpi"><div class="v" id="apiTot">—</div><div class="l">Verificaciones</div></div>
+      <div class="kpi"><div class="v" id="apiOk">—</div><div class="l">Pasaron</div></div>
+      <div class="kpi"><div class="v bad" id="apiMal">—</div><div class="l">Fallaron</div></div>
+    </div>
+    <table><thead><tr><th>Petición</th><th>Verificación</th><th>Mensaje</th></tr></thead><tbody id="apiFallidas"></tbody></table></div>
   <div class="card"><h2>Historial</h2>
-    <table><thead><tr><th>Fecha</th><th>Commit</th><th>Estado</th><th>Pruebas</th><th>Fallos</th><th>Cob. instr.</th></tr></thead><tbody id="hist"></tbody></table></div>
+    <table><thead><tr><th>Fecha</th><th>Commit</th><th>Estado</th><th>Pruebas</th><th>Fallos</th><th>Cob. instr.</th><th>API fallas</th></tr></thead><tbody id="hist"></tbody></table></div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -65,7 +75,12 @@ async function cargar() {
     $("tasa").textContent = pct(m.tasa_fallos);
     $("cobI").textContent = pct(m.cobertura && m.cobertura.instrucciones); $("cobR").textContent = pct(m.cobertura && m.cobertura.ramas);
     $("fallidas").innerHTML = (m.fallidas || []).map(f => `<tr><td>${esc(f.clase)}</td><td>${esc(f.prueba)}</td><td>${esc(f.mensaje)}</td></tr>`).join("") || `<tr><td colspan="3" class="ok">Ninguna</td></tr>`;
-    $("hist").innerHTML = h.slice().reverse().map(x => `<tr><td>${new Date(x.fecha).toLocaleString("es")}</td><td>${esc(x.commit)}</td><td class="${x.estado === "ok" ? "ok" : "bad"}">${x.estado}</td><td>${x.pruebas.total}</td><td>${x.pruebas.fallaron + x.pruebas.errores}</td><td>${pct(x.cobertura && x.cobertura.instrucciones)}</td></tr>`).join("");
+    $("hist").innerHTML = h.slice().reverse().map(x => `<tr><td>${new Date(x.fecha).toLocaleString("es")}</td><td>${esc(x.commit)}</td><td class="${x.estado === "ok" ? "ok" : "bad"}">${x.estado}</td><td>${x.pruebas.total}</td><td>${x.pruebas.fallaron + x.pruebas.errores}</td><td>${pct(x.cobertura && x.cobertura.instrucciones)}</td><td>${x.api ? x.api.fallaron : "—"}</td></tr>`).join("");
+    const api = m.api;
+    $("apiReq").textContent = api ? api.peticiones : "—"; $("apiTot").textContent = api ? api.aserciones : "—";
+    $("apiOk").textContent = api ? api.pasaron : "—"; $("apiMal").textContent = api ? api.fallaron : "—";
+    $("apiFallidas").innerHTML = !api ? `<tr><td colspan="3">No se ejecutaron en esta corrida.</td></tr>`
+      : (api.fallidas || []).map(f => `<tr><td>${esc(f.peticion)}</td><td>${esc(f.asercion)}</td><td>${esc(f.mensaje)}</td></tr>`).join("") || `<tr><td colspan="3" class="ok">Ninguna</td></tr>`;
     const vals = h.map(x => x.pruebas.fallaron + x.pruebas.errores), max = Math.max(1, ...vals);
     const pts = vals.map((v, i) => `${vals.length > 1 ? i * 600 / (vals.length - 1) : 300},${110 - v / max * 100}`).join(" ");
     const puntos = vals.map((v, i) => { const x = vals.length > 1 ? i * 600 / (vals.length - 1) : 300, y = 110 - v / max * 100; return `<circle cx="${x}" cy="${y}" r="4" fill="${v ? "#c53030" : "#1f8a4c"}"><title>${v} fallo(s)</title></circle>`; }).join("");
