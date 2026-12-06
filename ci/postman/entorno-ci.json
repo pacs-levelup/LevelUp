@@ -1,0 +1,8 @@
+{
+  "name": "LevelUp CI (datos de prueba)",
+  "values": [
+    { "key": "baseUrl", "value": "http://localhost:8080", "enabled": true },
+    { "key": "adminCorreo", "value": "admin1.prueba@ucab.edu.ve", "enabled": true },
+    { "key": "adminClave", "value": "PruebaSQA-2026", "enabled": true }
+  ]
+}
