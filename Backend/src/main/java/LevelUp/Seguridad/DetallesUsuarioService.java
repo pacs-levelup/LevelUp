@@ -1,5 +1,6 @@
 package LevelUp.Seguridad; // <-- PAQUETE ACTUALIZADO
 
+import LevelUp.Configuracion.RutasDatos;
 import LevelUp.AccesoJSON.AcessoUsuarioJSON;
 import LevelUp.Modelo.Usuario;
 import LevelUp.Modelo.DetallesUsuario;
@@ -19,7 +20,7 @@ public class DetallesUsuarioService implements UserDetailsService {
 
     public DetallesUsuarioService() {
         // Asegúrate que esta ruta es correcta para tu proyecto
-        this.Acesso = new AcessoUsuarioJSON("/Users/jose/Desktop/Uni/LevelUp/Backend/src/main/java/LevelUp/Data/usuarios.json");
+        this.Acesso = new AcessoUsuarioJSON(RutasDatos.archivo("usuarios.json"));
     }
 
     @Override

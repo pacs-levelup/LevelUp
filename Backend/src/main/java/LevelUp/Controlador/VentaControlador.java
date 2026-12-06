@@ -1,6 +1,7 @@
 package LevelUp.Controlador.Venta;
 
 // Modelos
+import LevelUp.Configuracion.RutasDatos;
 import LevelUp.AccesoJSON.AcessoVentaJSON;
 import LevelUp.Modelo.ItemVenta;
 import LevelUp.Modelo.Venta;
@@ -35,7 +36,7 @@ public class VentaControlador {
     ) {}
 
     public VentaControlador() {
-        this.AcessoVenta = new AcessoVentaJSON("/Users/jose/Desktop/Uni/LevelUp/Backend/src/main/java/LevelUp/Data/ventas.json");
+        this.AcessoVenta = new AcessoVentaJSON(RutasDatos.archivo("ventas.json"));
         // Ya no necesita Acesso de carrito ni producto
     }
 

@@ -1,5 +1,6 @@
 package LevelUp.Controlador;
 
+import LevelUp.Configuracion.RutasDatos;
 import LevelUp.AccesoJSON.AcessoProductoJSON;
 import LevelUp.Modelo.Producto;
 import org.springframework.http.HttpStatus;
@@ -17,7 +18,7 @@ public class ProductoControlador {
 
     public ProductoControlador() {
         // Asegúrate que esta ruta es correcta y existe la carpeta Data
-        this.Acesso = new AcessoProductoJSON("/Users/jose/Desktop/Uni/LevelUp/Backend/src/main/java/LevelUp/Data/productos.json");
+        this.Acesso = new AcessoProductoJSON(RutasDatos.archivo("productos.json"));
     }
 
     // --- DTOs (Data Transfer Objects) para Productos ---
