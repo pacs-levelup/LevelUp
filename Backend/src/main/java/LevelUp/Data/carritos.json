@@ -1,50 +1,65 @@
-[ {
-  "correoUsuario" : "ejemplo.24@est.ucab.edu.ve",
-  "items" : [ {
-    "productoId" : "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-    "serie" : "iPhone 15 Pro",
-    "cantidad" : 1,
-    "precioUnitario" : 999.99
-  }, {
-    "productoId" : "c3d4e5f6-a7b8-9012-3456-7890abcdef2",
-    "serie" : "AirPods Pro (2da gen)",
-    "cantidad" : 1,
-    "precioUnitario" : 249.0
-  }, {
-    "productoId" : "9ce82474-ad77-4e99-94a7-02773f152002",
-    "serie" : "MacBook Air 13",
-    "cantidad" : 1,
-    "precioUnitario" : 1099.0
-  } ],
-  "total" : 2347.99
-}, {
-  "correoUsuario" : "ja@est.ucab.edu.ve",
-  "items" : [ ],
-  "total" : 0.0
-}, {
-  "correoUsuario" : "mperezpu@ucab.edu.ve",
-  "items" : [ {
-    "productoId" : "adf3ffdb-67b2-4310-b681-2ba9e02b9949",
-    "serie" : "16",
-    "cantidad" : 1,
-    "precioUnitario" : 600.0
-  } ],
-  "total" : 600.0
-}, {
-  "correoUsuario" : "vmramos.24@est.ucab.edu.ve",
-  "items" : [ {
-    "productoId" : "7e9b8f92-d615-4b7c-a5d4-bf0a97d78909",
-    "serie" : "iPhone 17",
-    "cantidad" : 1,
-    "precioUnitario" : 1300.0
-  } ],
-  "total" : 1300.0
-}, {
-  "correoUsuario" : "Jramirez.24@ucab.edu.ve",
-  "items" : [ ],
-  "total" : 0.0
-}, {
-  "correoUsuario" : "Ali.24@est.ucab.edu.ve",
-  "items" : [ ],
-  "total" : 0.0
-} ]
+[
+  {
+    "correoUsuario": "comprador1.prueba@est.ucab.edu.ve",
+    "items": [
+      {
+        "productoId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "serie": "iPhone 15 Pro",
+        "cantidad": 1,
+        "precioUnitario": 999.99
+      },
+      {
+        "productoId": "c3d4e5f6-a7b8-9012-3456-7890abcdef2",
+        "serie": "AirPods Pro (2da gen)",
+        "cantidad": 1,
+        "precioUnitario": 249.0
+      },
+      {
+        "productoId": "9ce82474-ad77-4e99-94a7-02773f152002",
+        "serie": "MacBook Air 13",
+        "cantidad": 1,
+        "precioUnitario": 1099.0
+      }
+    ],
+    "total": 2347.99
+  },
+  {
+    "correoUsuario": "sin.registro.prueba@est.ucab.edu.ve",
+    "items": [],
+    "total": 0.0
+  },
+  {
+    "correoUsuario": "comprador2.prueba@ucab.edu.ve",
+    "items": [
+      {
+        "productoId": "adf3ffdb-67b2-4310-b681-2ba9e02b9949",
+        "serie": "16",
+        "cantidad": 1,
+        "precioUnitario": 600.0
+      }
+    ],
+    "total": 600.0
+  },
+  {
+    "correoUsuario": "admin2.prueba@ucab.edu.ve",
+    "items": [
+      {
+        "productoId": "7e9b8f92-d615-4b7c-a5d4-bf0a97d78909",
+        "serie": "iPhone 17",
+        "cantidad": 1,
+        "precioUnitario": 1300.0
+      }
+    ],
+    "total": 1300.0
+  },
+  {
+    "correoUsuario": "comprador4.prueba@ucab.edu.ve",
+    "items": [],
+    "total": 0.0
+  },
+  {
+    "correoUsuario": "comprador3.prueba@est.ucab.edu.ve",
+    "items": [],
+    "total": 0.0
+  }
+]

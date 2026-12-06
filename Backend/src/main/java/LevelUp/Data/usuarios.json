@@ -1,49 +1,56 @@
-[ {
-  "correo" : "ejemplo.24@est.ucab.edu.ve",
-  "clave" : "$2a$10$8k./owFpYZpQPMnFlGBh/eEH.jP/lvvoe9oCo4.GPpV1IyXXCo8Dm",
-  "rol" : "user",
-  "nombre" : "Usuario",
-  "apellido" : "Ejemplo",
-  "numero" : "0414-9876543",
-  "direccion" : "Calle B, Casa 2"
-}, {
-  "correo" : "japerdomo.24@est.ucab.edu.ve",
-  "clave" : "$2a$10$avb5RRtJ0iI8Ya8OXFC8r./rxE3UVi7e6lRFyrjSdQfpRuAQkuJMu",
-  "rol" : "admin",
-  "nombre" : "Jose",
-  "apellido" : "Perdomo",
-  "numero" : "+58422534536",
-  "direccion" : "Av Caracas Caracas"
-}, {
-  "correo" : "mperezpu@ucab.edu.ve",
-  "clave" : "$2a$10$cjrdpJK/sVSTt/pvfWZav.YwAdIDi6KNoxSCZzp5568OlHyNwe3JC",
-  "rol" : "user",
-  "nombre" : "Maria",
-  "apellido" : "Perez",
-  "numero" : "+58422534536",
-  "direccion" : "Cumbres de curumo"
-}, {
-  "correo" : "vmramos.24@est.ucab.edu.ve",
-  "clave" : "$2a$10$3XSN7WYdkEOo8rY64gg2eu5aIqrzVU4mJtkfrzAnI3tMjTFd6zMui",
-  "rol" : "admin",
-  "nombre" : "Victor",
-  "apellido" : "Ramos",
-  "numero" : "+584121993112",
-  "direccion" : "La Floridaaa"
-}, {
-  "correo" : "Ali.24@est.ucab.edu.ve",
-  "clave" : "$2a$10$1.xfqlSjA6rh/aJLa3jp1uy0rLYi2Co54wWANV4/tZZkbvPQzAJcm",
-  "rol" : "user",
-  "nombre" : "Ali",
-  "apellido" : "Dahouk",
-  "numero" : "+584248796578",
-  "direccion" : "El cafetal"
-}, {
-  "correo" : "Jramirez.24@ucab.edu.ve",
-  "clave" : "$2a$10$M2hN6UyL3YJ1fEc4QXI5XutK0i7Jhcok98OUaLT9qwYgVxN/meJJa",
-  "rol" : "user",
-  "nombre" : "Jose",
-  "apellido" : "Ramirez",
-  "numero" : "+584156264578",
-  "direccion" : "El Marquez"
-} ]
+[
+  {
+    "correo": "comprador1.prueba@est.ucab.edu.ve",
+    "clave": "$2a$10$9KQ9WJ5bBLavbu/aBEqQ2O1BRGCpHu6vbR/bgPXyAu99pndSNjkT2",
+    "rol": "user",
+    "nombre": "Comprador",
+    "apellido": "Uno",
+    "numero": "+584140000000",
+    "direccion": "Dirección de prueba (ficticia)"
+  },
+  {
+    "correo": "admin1.prueba@ucab.edu.ve",
+    "clave": "$2a$10$pTZ9B5bixkV2Qa5zCh.G3Oo/pKkE0e.2N.sMXMTeANF3QLcTaASs2",
+    "rol": "admin",
+    "nombre": "Admin",
+    "apellido": "Uno",
+    "numero": "+584140000001",
+    "direccion": "Dirección de prueba (ficticia)"
+  },
+  {
+    "correo": "comprador2.prueba@ucab.edu.ve",
+    "clave": "$2a$10$qJLFX72SmN0NORAdPoUWA.RwT1pmksuyE3fnGx7YWimcMg0r5EM.O",
+    "rol": "user",
+    "nombre": "Comprador",
+    "apellido": "Dos",
+    "numero": "+584140000002",
+    "direccion": "Dirección de prueba (ficticia)"
+  },
+  {
+    "correo": "admin2.prueba@ucab.edu.ve",
+    "clave": "$2a$10$nkz/.8v0gQHuf0rpm9RiMu0sG4FJr1855ZFDAjvlUmhiGIdEaeE7i",
+    "rol": "admin",
+    "nombre": "Admin",
+    "apellido": "Dos",
+    "numero": "+584140000003",
+    "direccion": "Dirección de prueba (ficticia)"
+  },
+  {
+    "correo": "comprador3.prueba@est.ucab.edu.ve",
+    "clave": "$2a$10$BuIMeQdD/alLuZY2DoRHTe3lF0LdXsgX6XWdpkHcXG.LJ7ySDnksW",
+    "rol": "user",
+    "nombre": "Comprador",
+    "apellido": "Tres",
+    "numero": "+584140000004",
+    "direccion": "Dirección de prueba (ficticia)"
+  },
+  {
+    "correo": "comprador4.prueba@ucab.edu.ve",
+    "clave": "$2a$10$.Ybn0TK9bwdmYqxumeJNDOyd3qqUroC8/7QHqoH3/tng.oXszhs/6",
+    "rol": "user",
+    "nombre": "Comprador",
+    "apellido": "Cuatro",
+    "numero": "+584140000005",
+    "direccion": "Dirección de prueba (ficticia)"
+  }
+]

@@ -1,56 +1,72 @@
-[ {
-  "id" : "venta-uuid-001",
-  "fecha" : "2025-11-08T20:30:00Z",
-  "correoUsuario" : "ejemplo.24@est.ucab.edu.ve",
-  "items" : [ {
-    "productoId" : "b2c3d4e5-f6a7-8901-2345-67890abcdef1",
-    "serie" : "MacBook Air 13",
-    "cantidad" : 1,
-    "precioUnitario" : 1099.0
-  } ],
-  "totalVenta" : 1099.0
-}, {
-  "id" : "venta-uuid-002",
-  "fecha" : "2025-11-07T14:15:00Z",
-  "correoUsuario" : "otro-cliente@externo.com",
-  "items" : [ {
-    "productoId" : "a1b2c3d4-e5f6-7890-1234-567890abcdef",
-    "serie" : "iPhone 15 Pro",
-    "cantidad" : 10,
-    "precioUnitario" : 999.99
-  } ],
-  "totalVenta" : 9999.9
-}, {
-  "id" : "bfe03aa4-19ab-4665-8acc-90de01e274ae",
-  "fecha" : "2025-11-10T01:11:10.925540Z",
-  "correoUsuario" : "ja@est.ucab.edu.ve",
-  "items" : [ {
-    "productoId" : "dc5af09b-a0ae-4538-a946-4922a8ef7eb4",
-    "serie" : "AirPods",
-    "cantidad" : 1,
-    "precioUnitario" : 249.0
-  } ],
-  "totalVenta" : 249.0
-}, {
-  "id" : "6036212c-5108-4722-9f40-e876c8d50961",
-  "fecha" : "2026-01-15T06:12:20.603381900Z",
-  "correoUsuario" : "Ali.24@est.ucab.edu.ve",
-  "items" : [ {
-    "productoId" : "7e9b8f92-d615-4b7c-a5d4-bf0a97d78909",
-    "serie" : "iPhone 17",
-    "cantidad" : 1,
-    "precioUnitario" : 1300.0
-  } ],
-  "totalVenta" : 1300.0
-}, {
-  "id" : "13e29fdd-b049-434c-81b5-7eccf68b4b99",
-  "fecha" : "2026-01-15T06:15:47.701379900Z",
-  "correoUsuario" : "Ali.24@est.ucab.edu.ve",
-  "items" : [ {
-    "productoId" : "dc5af09b-a0ae-4538-a946-4922a8ef7eb4",
-    "serie" : "AirPods",
-    "cantidad" : 1,
-    "precioUnitario" : 249.0
-  } ],
-  "totalVenta" : 249.0
-} ]
+[
+  {
+    "id": "venta-uuid-001",
+    "fecha": "2025-11-08T20:30:00Z",
+    "correoUsuario": "comprador1.prueba@est.ucab.edu.ve",
+    "items": [
+      {
+        "productoId": "b2c3d4e5-f6a7-8901-2345-67890abcdef1",
+        "serie": "MacBook Air 13",
+        "cantidad": 1,
+        "precioUnitario": 1099.0
+      }
+    ],
+    "totalVenta": 1099.0
+  },
+  {
+    "id": "venta-uuid-002",
+    "fecha": "2025-11-07T14:15:00Z",
+    "correoUsuario": "otro-cliente@externo.com",
+    "items": [
+      {
+        "productoId": "a1b2c3d4-e5f6-7890-1234-567890abcdef",
+        "serie": "iPhone 15 Pro",
+        "cantidad": 10,
+        "precioUnitario": 999.99
+      }
+    ],
+    "totalVenta": 9999.9
+  },
+  {
+    "id": "bfe03aa4-19ab-4665-8acc-90de01e274ae",
+    "fecha": "2025-11-10T01:11:10.925540Z",
+    "correoUsuario": "sin.registro.prueba@est.ucab.edu.ve",
+    "items": [
+      {
+        "productoId": "dc5af09b-a0ae-4538-a946-4922a8ef7eb4",
+        "serie": "AirPods",
+        "cantidad": 1,
+        "precioUnitario": 249.0
+      }
+    ],
+    "totalVenta": 249.0
+  },
+  {
+    "id": "6036212c-5108-4722-9f40-e876c8d50961",
+    "fecha": "2026-01-15T06:12:20.603381900Z",
+    "correoUsuario": "comprador3.prueba@est.ucab.edu.ve",
+    "items": [
+      {
+        "productoId": "7e9b8f92-d615-4b7c-a5d4-bf0a97d78909",
+        "serie": "iPhone 17",
+        "cantidad": 1,
+        "precioUnitario": 1300.0
+      }
+    ],
+    "totalVenta": 1300.0
+  },
+  {
+    "id": "13e29fdd-b049-434c-81b5-7eccf68b4b99",
+    "fecha": "2026-01-15T06:15:47.701379900Z",
+    "correoUsuario": "comprador3.prueba@est.ucab.edu.ve",
+    "items": [
+      {
+        "productoId": "dc5af09b-a0ae-4538-a946-4922a8ef7eb4",
+        "serie": "AirPods",
+        "cantidad": 1,
+        "precioUnitario": 249.0
+      }
+    ],
+    "totalVenta": 249.0
+  }
+]
