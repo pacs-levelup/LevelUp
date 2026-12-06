@@ -1,6 +1,6 @@
 # PACS-139: pipeline de integración continua de LevelUp (rol DevOp).
 # Corre en cada push y en cada pull request: compila, ejecuta las pruebas unitarias,
-# mide la cobertura con JaCoCo, corre las pruebas de API de Seguridad con Newman (PACS-138)
+# mide la cobertura con JaCoCo, corre las pruebas de API con Newman (PACS-138: Seguridad e Integración trazable a ES)
 # y publica metricas.json en GitHub Pages para el dashboard.
 # Seguridad: cada acción está fijada a un commit exacto (SHA) para que nadie pueda cambiarla por detrás.
 name: CI LevelUp
@@ -62,13 +62,16 @@ jobs:
 
       # Las fallas de Newman son informativas: confirman defectos de seguridad ya registrados
       # en Jira y se muestran en la página de estado, pero no ponen el pipeline en rojo.
-      - name: Pruebas de API de Seguridad (Newman)
+      - name: Pruebas de API con Newman (Seguridad e Integración)
         working-directory: .
         run: |
           mkdir -p reportes
           npx --yes newman@6 run ci/postman/LevelUp_Seguridad.postman_collection.json \
             -e ci/postman/entorno-ci.json \
             --reporters cli,json --reporter-json-export reportes/newman.json || true
+          npx --yes newman@6 run ci/postman/LevelUp_Integracion_ES.postman_collection.json \
+            -e ci/postman/entorno-ci.json \
+            --reporters cli,json --reporter-json-export reportes/newman-integracion.json || true
           cp "$RUNNER_TEMP/backend.log" reportes/backend.log || true
 
       - name: Calcular métricas
@@ -77,7 +80,7 @@ jobs:
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
-        run: python3 ci/metricas_ci.py --backend Backend --newman reportes/newman.json --salida sitio
+        run: python3 ci/metricas_ci.py --backend Backend --newman reportes/newman.json,reportes/newman-integracion.json --salida sitio
 
       - name: Guardar reportes (surefire + JaCoCo + Newman)
         if: always()
