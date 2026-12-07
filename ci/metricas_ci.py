@@ -153,6 +153,11 @@ def main():
         json.dump(historial, f, ensure_ascii=False, indent=2)
 
     print(json.dumps(resumen, ensure_ascii=False))
+    if metricas["producto"]:
+        for g in metricas["producto"]["por_subcaracteristica"]:
+            print(f"  {g['caracteristica']} / {g['subcaracteristica']}: {g['pasan']}/{g['verificaciones']} "
+                  f"({g['cumplimiento']} %) filas con falla: {', '.join(g['filas_con_falla']) or '-'}")
+        print(f"  Total producto: {metricas['producto']['total']}")
     salida_gh = os.environ.get("GITHUB_OUTPUT")
     if salida_gh:
         with open(salida_gh, "a") as f:
