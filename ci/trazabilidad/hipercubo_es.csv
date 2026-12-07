@@ -1,0 +1,39 @@
+item,es,alcance,caracteristica,subcaracteristica,atributo,tipo,defecto,prueba_v0,prueba_v1,newman
+H-001,ES-001,Seguridad,Seguridad,Autenticidad,Política de contraseña,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),UT-056,UsuarioControladorV1Test.es001,—
+H-002,ES-002,Seguridad,Seguridad,Autenticidad,Política de contraseña,Regresión,—,UT-052,—,—
+H-003,ES-003,Seguridad,Seguridad,Autenticidad,Política de contraseña,Regresión,—,—,UsuarioControladorV1Test.es003,—
+H-004,ES-004,Seguridad,Seguridad,Autenticidad,Corrección funcional,Regresión,—,UT-052,—,—
+H-005,ES-005,Seguridad,Seguridad,Autenticidad,Corrección funcional,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),UT-056,—,CP-SEG-12 (relacionada: clave «123»)
+H-006,ES-006,Seguridad,Seguridad,Autenticidad,Corrección funcional,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),UT-056,—,CP-SEG-12 (relacionada: clave «123»)
+H-007,ES-007,Seguridad,Seguridad,Autenticidad,Corrección funcional,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),—,UsuarioControladorV1Test.es007,CP-SEG-12 (relacionada: clave «123»)
+H-008,ES-008,Seguridad,Seguridad,Autenticidad,Política de contraseña,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),UT-056,—,—
+H-009,ES-009,Soporte,Fiabilidad,Tolerancia a fallos,Política de contraseña,Confirmación,Por verificar al ejecutar,—,UsuarioControladorV1Test.es009,—
+H-010,ES-010,Seguridad,Seguridad,Confidencialidad,Dominio del correo,Regresión,—,—,UsuarioControladorV1Test.es010,—
+H-011,ES-011,Seguridad,Seguridad,Confidencialidad,Dominio del correo,Regresión,—,UT-052,—,—
+H-012,ES-012,Seguridad,Seguridad,Confidencialidad,Dominio del correo,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),UT-055,—,CP-SEG-11
+H-013,ES-013,Seguridad,Seguridad,Confidencialidad,Dominio del correo,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),—,UsuarioControladorV1Test.es013 / es013b,—
+H-014,ES-014,Soporte,Idoneidad funcional,Corrección funcional,Validez del correo,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),—,UsuarioControladorV1Test.es014 (3 valores),—
+H-015,ES-015,Soporte,Idoneidad funcional,Corrección funcional,Validez del correo,Regresión,—,UT-053,UsuarioControladorV1Test.es015,CP-SEG-13
+H-016,ES-016,Soporte,Idoneidad funcional,Corrección funcional,Unicidad del correo (sin distinguir mayúsculas),Regresión,—,UT-053,—,—
+H-017,ES-017,Soporte,Idoneidad funcional,Completitud funcional,Campos obligatorios,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),—,UsuarioControladorV1Test.es017,—
+H-018,ES-018,Soporte,Idoneidad funcional,Completitud funcional,Validez del correo,Confirmación,C-03 (Inspección §6.2; WT-H04 lo confirma),—,UsuarioControladorV1Test.es018,—
+H-019,ES-019,Seguridad,Seguridad,Integridad,Asignación de rol / control de acceso,Confirmación,C-02,—,UsuarioControladorV1Test.es019,CP-SEG-01
+H-020,ES-020,Seguridad,Seguridad,Confidencialidad,Política de contraseña,Regresión,—,"UT-054, UT-082",—,—
+H-021,ES-021,Seguridad,Seguridad,Confidencialidad,Política de contraseña,Regresión,—,UT-087,—,—
+H-022,ES-022,Seguridad,Seguridad,Confidencialidad,Política de contraseña,Regresión,—,"UT-083, UT-084, UT-085, UT-086",—,—
+H-023,ES-023,Seguridad,Seguridad,Confidencialidad,Política de contraseña,Regresión,—,UT-064,—,—
+H-024,ES-024,Seguridad,Seguridad,Confidencialidad,Confidencialidad,Regresión,—,UT-057,UsuarioControladorV1Test.es024,CP-SEG-06
+H-025,ES-025,Seguridad,Seguridad,Confidencialidad,Persistencia JSON,Regresión,—,UT-006,—,—
+H-026,ES-026,Seguridad,Seguridad,Confidencialidad,Asignación de rol / control de acceso,Confirmación,C-05,—,Pendiente: nivel integración con Spring Security (MockMvc/Postman),CP-SEG-03
+H-027,ES-027,Seguridad,Seguridad,Confidencialidad,Confidencialidad,Confirmación,C-01,—,SeguridadEstaticaV1Test.es027,—
+H-028,ES-028,Seguridad,Seguridad,Integridad,Integridad del token,Regresión,—,UT-095,—,CP-SEG-21
+H-029,ES-029,Seguridad,Seguridad,Autenticidad,Autenticidad del token,Regresión,—,UT-096,—,—
+H-030,ES-030,Seguridad,Seguridad,Autenticidad,Autenticidad del token,Regresión,—,"UT-093, UT-094",—,—
+H-031,ES-031,Seguridad,Seguridad,Autenticidad,Asignación de rol / control de acceso,Regresión,—,"UT-091, UT-092, UT-097",—,—
+H-032,ES-032,Seguridad,Seguridad,Autenticidad,Autenticación (login),Regresión,—,UT-048,—,—
+H-033,ES-033,Seguridad,Seguridad,Autenticidad,Política de contraseña,Regresión,—,"UT-049, UT-050, UT-051",—,CP-SEG-20
+H-034,ES-034,Seguridad,Seguridad,Confidencialidad,Política de contraseña,Regresión,—,—,UsuarioControladorV1Test.es034,—
+H-035,ES-035,Soporte,Fiabilidad,Recuperabilidad,Persistencia JSON,Confirmación,C-11 / WT-H05,UT-003,UsuarioControladorV1Test.es035,—
+H-036,ES-036,Soporte,Fiabilidad,Tolerancia a fallos,Persistencia JSON,Regresión,—,UT-007,—,—
+H-037,ES-037,Seguridad,Seguridad,Confidencialidad,Persistencia JSON,Confirmación,C-13,—,SeguridadEstaticaV1Test.es037,—
+H-038,ES-038,Soporte,Mantenibilidad,Capacidad de ser probado,Parametrización de rutas,Confirmación,C-12 / WT-H03,—,SeguridadEstaticaV1Test.es038,—

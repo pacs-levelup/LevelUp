@@ -1,7 +1,7 @@
 # PACS-139: pipeline de integración continua de LevelUp (rol DevOp).
-# Corre en cada push y en cada pull request: compila, ejecuta las pruebas unitarias,
+# Corre en cada push, en cada pull request y todas las noches (regresión nocturna): compila, ejecuta las pruebas unitarias,
 # mide la cobertura con JaCoCo, corre las pruebas de API con Newman (PACS-138: Seguridad e Integración trazable a ES)
-# y publica metricas.json en GitHub Pages para el dashboard.
+# corre el auditor determinista (PACS-146) y publica metricas.json en GitHub Pages para el dashboard.
 # Seguridad: cada acción está fijada a un commit exacto (SHA) para que nadie pueda cambiarla por detrás.
 name: CI LevelUp
 
@@ -9,6 +9,9 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  # Regresión nocturna (PACS-139): todos los días a las 03:17 de Caracas (07:17 UTC).
+  schedule:
+    - cron: "17 7 * * *"
 
 permissions:
   contents: read
@@ -30,6 +33,8 @@ jobs:
       fallos: ${{ steps.metricas.outputs.fallos }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0   # historial completo para que el auditor revise los commits
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -74,13 +79,18 @@ jobs:
             --reporters cli,json --reporter-json-export reportes/newman-integracion.json || true
           cp "$RUNNER_TEMP/backend.log" reportes/backend.log || true
 
+      # PACS-146: verificaciones reproducibles (trazabilidad ES, commits PACS-xxx, regresiones de C-12 y C-13, enlaces).
+      - name: Auditor determinista (A8)
+        working-directory: .
+        run: python3 ci/auditor_determinista.py --salida reportes/auditoria.json || true
+
       - name: Calcular métricas
         id: metricas
         working-directory: .
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
-        run: python3 ci/metricas_ci.py --backend Backend --newman reportes/newman.json,reportes/newman-integracion.json --salida sitio
+        run: python3 ci/metricas_ci.py --backend Backend --newman reportes/newman.json,reportes/newman-integracion.json --auditoria reportes/auditoria.json --salida sitio
 
       - name: Guardar reportes (surefire + JaCoCo + Newman)
         if: always()

@@ -84,6 +84,17 @@ def leer_newman(archivos):
     return tot
 
 
+def leer_auditoria(archivo):
+    """Resultado del auditor determinista (PACS-146). None si no se ejecutó."""
+    if not archivo or not os.path.exists(archivo):
+        return None
+    try:
+        with open(archivo) as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
 def historial_anterior(pages_url):
     if not pages_url:
         return []
@@ -98,6 +109,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--backend", default="Backend")
     p.add_argument("--newman", default="")
+    p.add_argument("--auditoria", default="")
     p.add_argument("--salida", default="sitio")
     a = p.parse_args()
 
@@ -117,6 +129,8 @@ def main():
         "fallidas": fallidas[:30],
         # Informativo: no cambia "estado" (ese lo deciden las pruebas unitarias).
         "api": leer_newman(a.newman),
+        # PACS-146: resultado del auditor determinista (informativo).
+        "auditoria": leer_auditoria(a.auditoria),
     }
 
     os.makedirs(a.salida, exist_ok=True)

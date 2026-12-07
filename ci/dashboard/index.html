@@ -55,6 +55,9 @@
     </div>
     <div class="nota" id="apiCols"></div>
     <table><thead><tr><th>Colección</th><th>Petición</th><th>Verificación</th><th>Mensaje</th></tr></thead><tbody id="apiFallidas"></tbody></table></div>
+  <div class="card"><h2>Auditor determinista (A8)</h2>
+    <div class="nota">Verificaciones reproducibles sin IA: trazabilidad con la tabla ES, commits con clave de Jira, regresiones de C-12 y C-13 y enlaces.</div>
+    <table><thead><tr><th>ID</th><th>Verificación</th><th>Estado</th><th>Detalle</th></tr></thead><tbody id="auditoria"></tbody></table></div>
   <div class="card"><h2>Historial</h2>
     <table><thead><tr><th>Fecha</th><th>Commit</th><th>Estado</th><th>Pruebas</th><th>Fallos</th><th>Cob. instr.</th><th>API fallas</th></tr></thead><tbody id="hist"></tbody></table></div>
 </main>
@@ -77,6 +80,9 @@ async function cargar() {
     $("cobI").textContent = pct(m.cobertura && m.cobertura.instrucciones); $("cobR").textContent = pct(m.cobertura && m.cobertura.ramas);
     $("fallidas").innerHTML = (m.fallidas || []).map(f => `<tr><td>${esc(f.clase)}</td><td>${esc(f.prueba)}</td><td>${esc(f.mensaje)}</td></tr>`).join("") || `<tr><td colspan="3" class="ok">Ninguna</td></tr>`;
     $("hist").innerHTML = h.slice().reverse().map(x => `<tr><td>${new Date(x.fecha).toLocaleString("es")}</td><td>${esc(x.commit)}</td><td class="${x.estado === "ok" ? "ok" : "bad"}">${x.estado}</td><td>${x.pruebas.total}</td><td>${x.pruebas.fallaron + x.pruebas.errores}</td><td>${pct(x.cobertura && x.cobertura.instrucciones)}</td><td>${x.api ? x.api.fallaron : "—"}</td></tr>`).join("");
+    const au = m.auditoria, et = {ok: ["ok", "OK"], advertencia: ["", "Advertencia"], falla: ["bad", "Falla"]};
+    $("auditoria").innerHTML = !au ? `<tr><td colspan="4">No se ejecutó en esta corrida.</td></tr>`
+      : au.verificaciones.map(v => `<tr><td>${esc(v.id)}</td><td>${esc(v.nombre)}</td><td class="${et[v.estado][0]}">${et[v.estado][1]}</td><td>${esc(v.detalle)}${v.hallazgos.length ? "<br><small>" + v.hallazgos.slice(0, 5).map(esc).join("<br>") + "</small>" : ""}</td></tr>`).join("");
     const api = m.api;
     $("apiReq").textContent = api ? api.peticiones : "—"; $("apiTot").textContent = api ? api.aserciones : "—";
     $("apiOk").textContent = api ? api.pasaron : "—"; $("apiMal").textContent = api ? api.fallaron : "—";
