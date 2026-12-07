@@ -38,13 +38,17 @@ def pruebas_junit():
         for i, l in enumerate(lineas):
             if re.match(r"\s*@(Test|ParameterizedTest)\b", l):
                 nombre, metodo = "", ""
+                # @DisplayName puede ir antes o después de @Test, pero siempre antes del método
                 for j in range(max(0, i - 4), min(len(lineas), i + 8)):
+                    m = re.search(r"void\s+(\w+)\s*\(", lineas[j])
+                    if m and j >= i:
+                        metodo = m.group(1)
+                        break
+                    if j < i and re.search(r"void\s+\w+\s*\(|^\s*}", lineas[j]):
+                        nombre = ""  # lo anterior pertenece a otro método
                     m = re.search(r'@DisplayName\("([^"]*)"', lineas[j])
                     if m:
                         nombre = m.group(1)
-                    m = re.search(r"void\s+(\w+)\s*\(", lineas[j])
-                    if m and j >= i and not metodo:
-                        metodo = m.group(1)
                 out.append((os.path.relpath(f, RAIZ), metodo, nombre))
     return out
 
