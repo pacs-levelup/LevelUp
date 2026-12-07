@@ -63,7 +63,7 @@ def calcular(carpeta_surefire, raiz_tests, archivos_newman, csv_path):
     if not os.path.exists(csv_path):
         return None
     tabla = _tabla(csv_path)
-    verif = []  # (ES, origen, pasa)
+    verif = []  # (id de la verificación, ES, pasa); una verificación puede cubrir varias filas ES
 
     # Pruebas unitarias (Surefire)
     m2es = _metodo_a_es(raiz_tests)
@@ -78,8 +78,9 @@ def calcular(carpeta_surefire, raiz_tests, archivos_newman, csv_path):
                 m = re.match(r"([A-Za-z_]\w*)", nombre)
                 ids = m2es.get((clase, m.group(1) if m else ""), set())
             pasa = caso.find("failure") is None and caso.find("error") is None
+            vid = f"ut:{clase}:{nombre}"
             for es in ids:
-                verif.append((es, "unitaria", pasa))
+                verif.append((vid, es, pasa))
 
     # Newman: cada aserción cuenta como una verificación
     cp2es = _cp_a_es(tabla)
@@ -88,31 +89,34 @@ def calcular(carpeta_surefire, raiz_tests, archivos_newman, csv_path):
             run = json.load(open(archivo, encoding="utf-8"))["run"]
         except Exception:
             continue
-        for ex in run.get("executions", []):
+        for n_ex, ex in enumerate(run.get("executions", [])):
             nombre = ex.get("item", {}).get("name", "")
             ids = {"ES-" + x for x in ID_IT.findall(nombre)}
             for cp in ("CP-SEG-" + x for x in ID_CP.findall(nombre)):
                 ids |= cp2es.get(cp, set())
-            for a in ex.get("assertions", []):
+            for n_a, a in enumerate(ex.get("assertions", [])):
+                vid = f"api:{os.path.basename(archivo)}:{n_ex}:{n_a}"
                 for es in ids:
-                    verif.append((es, "api", a.get("error") is None))
+                    verif.append((vid, es, a.get("error") is None))
 
-    # Agregación por subcaracterística
+    # Agregación por subcaracterística (cada verificación cuenta una sola vez por subcaracterística)
     grupos = {}
     for es, fila in tabla.items():
         k = (fila["caracteristica"], fila["subcaracteristica"])
         g = grupos.setdefault(k, {"caracteristica": k[0], "subcaracteristica": k[1], "filas_es": 0,
-                                  "verificaciones": 0, "pasan": 0, "fallan": 0, "filas_con_falla": set(),
-                                  "filas_sin_ejecutar": set()})
+                                  "_v": {}, "filas_con_falla": set(), "filas_sin_ejecutar": set()})
         g["filas_es"] += 1
-        propias = [v for v in verif if v[0] == es]
+        propias = [v for v in verif if v[1] == es]
         if not propias:
             g["filas_sin_ejecutar"].add(es)
-        for _, _, pasa in propias:
-            g["verificaciones"] += 1
-            g["pasan" if pasa else "fallan"] += 1
+        for vid, _, pasa in propias:
+            g["_v"][vid] = pasa
             if not pasa:
                 g["filas_con_falla"].add(es)
+    for g in grupos.values():
+        v = g.pop("_v")
+        g["verificaciones"], g["pasan"] = len(v), sum(1 for x in v.values() if x)
+        g["fallan"] = g["verificaciones"] - g["pasan"]
 
     filas = []
     for g in sorted(grupos.values(), key=lambda x: (x["caracteristica"] != "Seguridad", x["caracteristica"], -x["filas_es"])):
