@@ -4,7 +4,9 @@ Lee los XML de Surefire, el CSV de JaCoCo y el JSON de Newman (PACS-138), y escr
   sitio/metricas.json   -> estado de la última ejecución del pipeline
   sitio/historial.json  -> últimas 50 ejecuciones (para ver la tendencia)
 """
-import argparse, csv, glob, json, os, urllib.request
+import argparse, csv, glob, json, os, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import metricas_producto
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 
@@ -110,6 +112,8 @@ def main():
     p.add_argument("--backend", default="Backend")
     p.add_argument("--newman", default="")
     p.add_argument("--auditoria", default="")
+    p.add_argument("--tabla", default="ci/trazabilidad/hipercubo_es.csv")
+    p.add_argument("--jira", default="")
     p.add_argument("--salida", default="sitio")
     a = p.parse_args()
 
@@ -131,6 +135,10 @@ def main():
         "api": leer_newman(a.newman),
         # PACS-146: resultado del auditor determinista (informativo).
         "auditoria": leer_auditoria(a.auditoria),
+        # PACS-142: métricas de producto por subcaracterística (25010) y de proceso/proyecto (Jira).
+        "producto": metricas_producto.calcular(os.path.join(a.backend, "target", "surefire-reports"),
+                                               os.path.join(a.backend, "src", "test", "java"), a.newman, a.tabla),
+        "gestion": leer_auditoria(a.jira),
     }
 
     os.makedirs(a.salida, exist_ok=True)
@@ -145,6 +153,11 @@ def main():
         json.dump(historial, f, ensure_ascii=False, indent=2)
 
     print(json.dumps(resumen, ensure_ascii=False))
+    if metricas["producto"]:
+        for g in metricas["producto"]["por_subcaracteristica"]:
+            print(f"  {g['caracteristica']} / {g['subcaracteristica']}: {g['pasan']}/{g['verificaciones']} "
+                  f"({g['cumplimiento']} %) filas con falla: {', '.join(g['filas_con_falla']) or '-'}")
+        print(f"  Total producto: {metricas['producto']['total']}")
     salida_gh = os.environ.get("GITHUB_OUTPUT")
     if salida_gh:
         with open(salida_gh, "a") as f:

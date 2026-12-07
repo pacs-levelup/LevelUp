@@ -55,6 +55,13 @@
     </div>
     <div class="nota" id="apiCols"></div>
     <table><thead><tr><th>Colección</th><th>Petición</th><th>Verificación</th><th>Mensaje</th></tr></thead><tbody id="apiFallidas"></tbody></table></div>
+  <div class="card"><h2>Métricas de producto por subcaracterística (ISO/IEC 25010)</h2>
+    <div class="nota">Cada verificación (prueba JUnit o aserción de Newman) se cruza con su fila de la tabla de especificaciones ES. Cumplimiento = verificaciones que pasan / ejecutadas. Una falla es un defecto del sistema.</div>
+    <table><thead><tr><th>Característica</th><th>Subcaracterística</th><th>Filas ES</th><th>Verificaciones</th><th>Pasan</th><th>Fallan</th><th>Cumplimiento</th><th>Filas con falla</th></tr></thead><tbody id="producto"></tbody></table></div>
+  <div class="card"><h2>Métricas de proceso y proyecto (Jira)</h2>
+    <div class="nota" id="gestionNota">Leídas de Jira en cada ejecución (solo lectura).</div>
+    <div class="grid" id="gestion"></div>
+    <div class="nota" id="gestionPrio"></div></div>
   <div class="card"><h2>Auditor determinista (A8)</h2>
     <div class="nota">Verificaciones reproducibles sin IA: trazabilidad con la tabla ES, commits con clave de Jira, regresiones de C-12 y C-13 y enlaces.</div>
     <table><thead><tr><th>ID</th><th>Verificación</th><th>Estado</th><th>Detalle</th></tr></thead><tbody id="auditoria"></tbody></table></div>
@@ -80,6 +87,22 @@ async function cargar() {
     $("cobI").textContent = pct(m.cobertura && m.cobertura.instrucciones); $("cobR").textContent = pct(m.cobertura && m.cobertura.ramas);
     $("fallidas").innerHTML = (m.fallidas || []).map(f => `<tr><td>${esc(f.clase)}</td><td>${esc(f.prueba)}</td><td>${esc(f.mensaje)}</td></tr>`).join("") || `<tr><td colspan="3" class="ok">Ninguna</td></tr>`;
     $("hist").innerHTML = h.slice().reverse().map(x => `<tr><td>${new Date(x.fecha).toLocaleString("es")}</td><td>${esc(x.commit)}</td><td class="${x.estado === "ok" ? "ok" : "bad"}">${x.estado}</td><td>${x.pruebas.total}</td><td>${x.pruebas.fallaron + x.pruebas.errores}</td><td>${pct(x.cobertura && x.cobertura.instrucciones)}</td><td>${x.api ? x.api.fallaron : "—"}</td></tr>`).join("");
+    const pr = m.producto;
+    $("producto").innerHTML = !pr ? `<tr><td colspan="8">No se calculó en esta corrida.</td></tr>`
+      : pr.por_subcaracteristica.map(g => `<tr><td>${esc(g.caracteristica)}</td><td>${esc(g.subcaracteristica)}</td><td>${g.filas_es}</td><td>${g.verificaciones}</td><td>${g.pasan}</td><td class="${g.fallan ? "bad" : ""}">${g.fallan}</td><td class="${g.cumplimiento === 100 ? "ok" : (g.cumplimiento === null ? "" : "bad")}">${g.cumplimiento === null ? "—" : g.cumplimiento + " %"}</td><td><small>${esc(g.filas_con_falla.join(", "))}</small></td></tr>`).join("")
+        + `<tr><td colspan="2"><b>Total</b></td><td>${pr.total.filas_es}</td><td>${pr.total.verificaciones}</td><td>${pr.total.pasan}</td><td class="bad">${pr.total.fallan}</td><td><b>${pr.total.cumplimiento === null ? "—" : pr.total.cumplimiento + " %"}</b></td><td></td></tr>`;
+    const ge = m.gestion, kpi = (v, l) => `<div class="kpi"><div class="v">${v ?? "—"}</div><div class="l">${l}</div></div>`;
+    if (!ge || !ge.conectado) {
+      $("gestionNota").textContent = ge ? ge.motivo : "No se ejecutó en esta corrida.";
+      $("gestion").innerHTML = ""; $("gestionPrio").textContent = "";
+    } else {
+      const pc = ge.proceso, pj = ge.proyecto;
+      $("gestion").innerHTML = kpi(pc.defectos_total, "Defectos registrados") + kpi(pc.defectos_abiertos, "Defectos abiertos")
+        + kpi(pc.densidad_inspeccion, "Defectos / KLOC (inspección)") + kpi(pc.ere_inspeccion, "ERE inspección (defectos / hora)")
+        + kpi(pj.avance === null ? null : pj.avance + " %", "Avance del proyecto") + kpi(pj.horas_registradas, "Horas registradas");
+      $("gestionPrio").textContent = "Defectos por prioridad: " + Object.entries(pc.defectos_por_prioridad).map(([k, v]) => k + " " + v).join(" · ")
+        + ` · De inspección: ${pc.defectos_inspeccion}, de pruebas: ${pc.defectos_pruebas} · Horas de inspección: ${pc.horas_inspeccion} · Tareas: ${pj.tareas_finalizadas} de ${pj.tareas_total} finalizadas. ${ge.pendientes}`;
+    }
     const au = m.auditoria, et = {ok: ["ok", "OK"], advertencia: ["", "Advertencia"], falla: ["bad", "Falla"]};
     $("auditoria").innerHTML = !au ? `<tr><td colspan="4">No se ejecutó en esta corrida.</td></tr>`
       : au.verificaciones.map(v => `<tr><td>${esc(v.id)}</td><td>${esc(v.nombre)}</td><td class="${et[v.estado][0]}">${et[v.estado][1]}</td><td>${esc(v.detalle)}${v.hallazgos.length ? "<br><small>" + v.hallazgos.slice(0, 5).map(esc).join("<br>") + "</small>" : ""}</td></tr>`).join("");
