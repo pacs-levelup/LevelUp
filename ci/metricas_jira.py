@@ -6,14 +6,16 @@ agrega a metricas.json, para que la página de estado lo muestre en tiempo real.
 
 Proceso
   - Defectos registrados: total, por prioridad (campo Prioridad), por origen y abiertos/cerrados.
-  - Densidad de defectos de la inspección = defectos de inspección / KLOC inspeccionadas.
-  - ERE de la inspección = defectos de inspección / horas registradas en las tareas de inspección.
+  - Densidad de la inspección = hallazgos / KLOC inspeccionadas. Se informan DOS cifras que no deben mezclarse:
+      · histórica: 26 registros C-01..C-26 (incluye C-26, que es una observación, no un defecto);
+      · posterior a la reclasificación: defectos con etiqueta inspeccion-codigo en Jira (25 en la versión final).
+  - ERE de la inspección = hallazgos / horas registradas en las tareas de inspección (también en las dos versiones).
 Proyecto
   - Avance = tareas finalizadas / tareas totales (sin contar defectos).
   - Horas registradas en el proyecto (worklogs de Jira).
 
 Variables: JIRA_BASE_URL, JIRA_EMAIL, JIRA_API_TOKEN (secretos de GitHub).
-Opcionales: JIRA_PROJECT_KEY=PACS, INSPECTED_LOC=1033, INSPECTION_KEYS=PACS-114,...
+Opcionales: JIRA_PROJECT_KEY=PACS, INSPECTED_LOC=2087, INSPECTION_RECORDS_HISTORICAL=26, INSPECTION_KEYS=PACS-114,...
 Sin credenciales escribe {"conectado": false} y termina sin error.
 """
 import base64, json, os, sys, urllib.error, urllib.request
@@ -23,7 +25,8 @@ BASE = os.getenv("JIRA_BASE_URL", "").rstrip("/")
 EMAIL = os.getenv("JIRA_EMAIL", "")
 TOKEN = os.getenv("JIRA_API_TOKEN", "")
 PROJECT = os.getenv("JIRA_PROJECT_KEY", "PACS")
-LOC = int(os.getenv("INSPECTED_LOC", "1033"))
+LOC = int(os.getenv("INSPECTED_LOC", "2087"))  # LOC netas inspeccionadas (Informe de Inspección, PACS-144); antes 1033 por error
+REGISTROS_HISTORICOS = int(os.getenv("INSPECTION_RECORDS_HISTORICAL", "26"))  # C-01..C-26 (incluye la observación C-26)
 INSPECCION = os.getenv("INSPECTION_KEYS",
                        "PACS-114,PACS-115,PACS-116,PACS-117,PACS-118,PACS-119,PACS-120,PACS-121,PACS-122,PACS-124")
 ORDEN_PRIORIDAD = ["Highest", "High", "Medium", "Low", "Lowest"]
@@ -95,9 +98,12 @@ def main():
             "defectos_inspeccion": len(de_inspeccion),
             "defectos_pruebas": len(de_pruebas),
             "kloc_inspeccionadas": round(LOC / 1000, 3),
+            "registros_historicos_inspeccion": REGISTROS_HISTORICOS,
+            "densidad_historica_registros_kloc": round(REGISTROS_HISTORICOS / (LOC / 1000), 2) if LOC else None,
             "densidad_inspeccion": round(len(de_inspeccion) / (LOC / 1000), 2) if LOC else None,
             "horas_inspeccion": h_insp,
-            "ere_inspeccion": round(len(de_inspeccion) / h_insp, 2) if h_insp else None,
+            "ere_historico_registros_h": round(REGISTROS_HISTORICOS / h_insp, 3) if h_insp else None,
+            "ere_inspeccion": round(len(de_inspeccion) / h_insp, 3) if h_insp else None,
         },
         "proyecto": {
             "tareas_total": len(tareas),
