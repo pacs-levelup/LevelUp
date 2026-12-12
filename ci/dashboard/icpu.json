@@ -1,235 +1,215 @@
 {
-  "source": "IEPU_LEVELUP_PACS148_v1.3.xlsx",
-  "generated_at": "2026-12-12T23:11:43.288799+00:00",
-  "status": "Provisional: D-03 y umbrales pendientes de validación",
-  "thresholds": {
-    "approved": 90.0,
-    "observations": 70.0
+  "fuente": "IEPU_LEVELUP_PACS148_v1.3.xlsx",
+  "generado": "2026-12-12T23:32:59.456262+00:00",
+  "estado": "Provisional: D-03 y umbrales pendientes de validación",
+  "umbrales": {
+    "aprobado": 90.0,
+    "observaciones": 70.0
   },
-  "dimensions": [
+  "dimensiones": [
     {
       "id": "A",
-      "name": "Trazabilidad",
-      "total_items": 3,
-      "evaluable_items": 3,
-      "points": 6,
-      "max_points": 6,
-      "score_percent": 100.0,
-      "verdict": "Aprobado",
+      "nombre": "Trazabilidad",
+      "items_evaluables": 3,
+      "puntos": 6,
+      "icpu": 100.0,
       "items": [
         {
           "id": "A-01",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "A-02",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "A-03",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         }
       ]
     },
     {
       "id": "B",
-      "name": "Pertinencia",
-      "total_items": 3,
-      "evaluable_items": 3,
-      "points": 4,
-      "max_points": 6,
-      "score_percent": 66.67,
-      "verdict": "Rechazado",
+      "nombre": "Pertinencia",
+      "items_evaluables": 3,
+      "puntos": 4,
+      "icpu": 66.67,
       "items": [
         {
           "id": "B-01",
-          "measure": 0.894737,
-          "measure_percent": 89.47,
-          "points": 1,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 0.894737,
+          "medida_porcentaje": 89.47,
+          "puntos": 1,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "B-02",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "B-03",
-          "measure": 0.896552,
-          "measure_percent": 89.66,
-          "points": 1,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 0.896552,
+          "medida_porcentaje": 89.66,
+          "puntos": 1,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         }
       ]
     },
     {
       "id": "C",
-      "name": "Cobertura",
-      "total_items": 3,
-      "evaluable_items": 3,
-      "points": 3,
-      "max_points": 6,
-      "score_percent": 50.0,
-      "verdict": "Rechazado",
+      "nombre": "Cobertura",
+      "items_evaluables": 3,
+      "puntos": 3,
+      "icpu": 50.0,
       "items": [
         {
           "id": "C-01",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "C-02",
-          "measure": 0.85,
-          "measure_percent": 85.0,
-          "points": 1,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 0.85,
+          "medida_porcentaje": 85.0,
+          "puntos": 1,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "C-03",
-          "measure": 0.642,
-          "measure_percent": 64.2,
-          "points": 0,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 0.642,
+          "medida_porcentaje": 64.2,
+          "puntos": 0,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         }
       ]
     },
     {
       "id": "D",
-      "name": "Definición y ejecución (unitarias)",
-      "total_items": 3,
-      "evaluable_items": 3,
-      "points": 4,
-      "max_points": 6,
-      "score_percent": 66.67,
-      "verdict": "Rechazado",
+      "nombre": "Definición y ejecución (unitarias)",
+      "items_evaluables": 3,
+      "puntos": 4,
+      "icpu": 66.67,
       "items": [
         {
           "id": "D-01",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "D-02",
-          "measure": 0.387931,
-          "measure_percent": 38.79,
-          "points": 0,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 0.387931,
+          "medida_porcentaje": 38.79,
+          "puntos": 0,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "D-03",
-          "measure": null,
-          "measure_percent": null,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Manual"
+          "medida": null,
+          "medida_porcentaje": null,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Manual"
         }
       ]
     },
     {
       "id": "E",
-      "name": "Integración (Newman/CI)",
-      "total_items": 3,
-      "evaluable_items": 3,
-      "points": 2,
-      "max_points": 6,
-      "score_percent": 33.33,
-      "verdict": "Rechazado",
+      "nombre": "Integración (Newman/CI)",
+      "items_evaluables": 3,
+      "puntos": 2,
+      "icpu": 33.33,
       "items": [
         {
           "id": "E-01",
-          "measure": 0.637931,
-          "measure_percent": 63.79,
-          "points": 0,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 0.637931,
+          "medida_porcentaje": 63.79,
+          "puntos": 0,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "E-02",
-          "measure": 0.394737,
-          "measure_percent": 39.47,
-          "points": 0,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 0.394737,
+          "medida_porcentaje": 39.47,
+          "puntos": 0,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "E-03",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         }
       ]
     },
     {
       "id": "F",
-      "name": "Evidencia y defectos",
-      "total_items": 3,
-      "evaluable_items": 3,
-      "points": 6,
-      "max_points": 6,
-      "score_percent": 100.0,
-      "verdict": "Aprobado",
+      "nombre": "Evidencia y defectos",
+      "items_evaluables": 3,
+      "puntos": 6,
+      "icpu": 100.0,
       "items": [
         {
           "id": "F-01",
-          "measure": 0.941176,
-          "measure_percent": 94.12,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 0.941176,
+          "medida_porcentaje": 94.12,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "F-02",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         },
         {
           "id": "F-03",
-          "measure": 1.0,
-          "measure_percent": 100.0,
-          "points": 2,
-          "max_points": 2,
-          "evaluation": "Calculado"
+          "medida": 1.0,
+          "medida_porcentaje": 100.0,
+          "puntos": 2,
+          "puntos_maximos": 2,
+          "evaluacion": "Calculado"
         }
       ]
     }
   ],
   "global": {
-    "total_items": 18,
-    "evaluable_items": 18,
-    "points": 25,
-    "max_points": 36,
-    "score_percent": 69.44,
-    "verdict": "Rechazado"
+    "items_evaluables": 18,
+    "puntos": 25,
+    "icpu": 69.44,
+    "dictamen": "Rechazado"
   }
 }
