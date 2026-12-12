@@ -153,6 +153,50 @@ svg { width:100%; height:120px; display:block; }
     </div>
   </section>
 
+
+<div class="chart-card">
+  <h2>Defectos abiertos y cerrados</h2>
+  <div class="chart-note">Estado de los defectos registrados en Jira.</div>
+  <div id="chartEstadoDefectos" class="bar-list"></div>
+</div>
+
+<div class="chart-card">
+  <h2>Defectos por origen</h2>
+  <div class="chart-note">Hallazgos de inspección y de pruebas.</div>
+  <div id="chartOrigenDefectos" class="bar-list"></div>
+</div>
+
+<div class="chart-card">
+  <h2>Densidad de inspección</h2>
+  <div class="chart-note">Comparación de registros históricos y defectos reclasificados por KLOC.</div>
+  <div id="chartDensidad" class="bar-list"></div>
+</div>
+
+<div class="chart-card">
+  <h2>ERE de inspección</h2>
+  <div class="chart-note">Hallazgos por hora: histórico y reclasificado.</div>
+  <div id="chartERE" class="bar-list"></div>
+</div>
+
+<div class="chart-card">
+  <h2>Horas de inspección</h2>
+  <div class="chart-note">Esfuerzo registrado en las tareas de inspección.</div>
+  <div id="chartHorasInspeccion" class="bar-list"></div>
+</div>
+
+<div class="chart-card">
+  <h2>Tareas finalizadas y pendientes</h2>
+  <div class="chart-note">Distribución de las tareas del proyecto, excluyendo defectos.</div>
+  <div id="chartTareas" class="bar-list"></div>
+</div>
+
+<div class="chart-card">
+  <h2>Horas registradas del proyecto</h2>
+  <div class="chart-note">Esfuerzo total registrado en Jira.</div>
+  <div id="chartHorasProyecto" class="bar-list"></div>
+</div>
+
+
   <div class="card">
     <h2>Tendencia: pruebas fallidas en las últimas ejecuciones</h2>
     <svg id="graf" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
@@ -451,7 +495,8 @@ async function cargar() {
     }
 
 
-    // MÉTRICAS DE JIRA
+    
+    // MÉTRICAS DE JIRA: PROCESO Y PROYECTO
     const ge = m.gestion;
 
     const kpi = (v, l) => `
@@ -461,6 +506,18 @@ async function cargar() {
       </div>
     `;
 
+    const graficosJira = [
+      "chartPrioridad",
+      "chartAvance",
+      "chartEstadoDefectos",
+      "chartOrigenDefectos",
+      "chartDensidad",
+      "chartERE",
+      "chartHorasInspeccion",
+      "chartTareas",
+      "chartHorasProyecto"
+    ];
+
     if (!ge || !ge.conectado) {
       $("gestionNota").textContent =
         ge ? ge.motivo : "No se ejecutó en esta corrida.";
@@ -468,55 +525,137 @@ async function cargar() {
       $("gestion").innerHTML = "";
       $("gestionPrio").textContent = "";
 
-      $("chartPrioridad").innerHTML =
-        '<div class="empty-chart">No hay datos de Jira disponibles.</div>';
-
-      $("chartAvance").innerHTML =
-        '<div class="empty-chart">No hay datos de Jira disponibles.</div>';
+      graficosJira.forEach(id => {
+        $(id).innerHTML =
+          '<div class="empty-chart">No hay datos de Jira disponibles.</div>';
+      });
 
     } else {
       const pc = ge.proceso || {};
       const pj = ge.proyecto || {};
 
+      const totalDefectos = Number(pc.defectos_total) || 0;
+      const abiertos = Number(pc.defectos_abiertos) || 0;
+      const cerrados = Math.max(0, totalDefectos - abiertos);
+
+      const totalTareas = Number(pj.tareas_total) || 0;
+      const finalizadas = Number(pj.tareas_finalizadas) || 0;
+      const pendientes = Math.max(0, totalTareas - finalizadas);
+
+      // INDICADORES
       $("gestion").innerHTML =
         kpi(pc.defectos_total, "Defectos registrados") +
         kpi(pc.defectos_abiertos, "Defectos abiertos") +
-        kpi(pc.densidad_inspeccion, "Defectos / KLOC (inspección)") +
-        kpi(pc.ere_inspeccion, "ERE inspección (defectos / hora)") +
+        kpi(pc.densidad_inspeccion, "Densidad de inspección") +
+        kpi(pc.ere_inspeccion, "ERE de inspección") +
         kpi(pj.avance == null ? null : pj.avance + " %", "Avance del proyecto") +
         kpi(pj.horas_registradas, "Horas registradas");
 
       $("gestionPrio").textContent =
-        "Defectos por prioridad: " +
-        Object.entries(pc.defectos_por_prioridad || {})
-          .map(([k, v]) => k + " " + v).join(" · ") +
-        ` · De inspección: ${numero(pc.defectos_inspeccion)},
-        de pruebas: ${numero(pc.defectos_pruebas)}
-        · Horas de inspección: ${numero(pc.horas_inspeccion)}
-        · Tareas: ${numero(pj.tareas_finalizadas)} de ${numero(pj.tareas_total)}
-        finalizadas. ${ge.pendientes || ""}`;
+        "Fuente: " + (ge.fuente || "Jira") +
+        ". " + (ge.pendientes || "");
 
-      const prioridades = Object.entries(pc.defectos_por_prioridad || {})
-        .map(([k, v]) => ({
-          etiqueta:k,
-          valor:v,
-          clase:"orange"
-        }));
+      // 1. DEFECTOS POR PRIORIDAD
+      const prioridades = Object.entries(
+        pc.defectos_por_prioridad || {}
+      ).map(([nombre, valor]) => ({
+        etiqueta: nombre,
+        valor,
+        clase: "orange"
+      }));
 
-      dibujarBarras(
-        "chartPrioridad",
-        prioridades,
-        Math.max(1, ...prioridades.map(x => Number(x.valor) || 0))
-      );
+      dibujarBarras("chartPrioridad", prioridades);
 
-      dibujarBarras(
-        "chartAvance",
-        pj.avance == null
-          ? []
-          : [{ etiqueta:"Tareas finalizadas", valor:pj.avance, clase:"good" }],
+      // 2. DEFECTOS ABIERTOS Y CERRADOS
+      dibujarBarras("chartEstadoDefectos", [
+        { etiqueta: "Abiertos", valor: abiertos, clase: "bad" },
+        { etiqueta: "Cerrados", valor: cerrados, clase: "good" }
+      ], Math.max(1, totalDefectos));
+
+      // 3. DEFECTOS POR ORIGEN
+      dibujarBarras("chartOrigenDefectos", [
+        {
+          etiqueta: "Inspección",
+          valor: pc.defectos_inspeccion,
+          clase: "purple"
+        },
+        {
+          etiqueta: "Pruebas",
+          valor: pc.defectos_pruebas,
+          clase: "orange"
+        }
+      ]);
+
+      // 4. DENSIDAD DE INSPECCIÓN
+      dibujarBarras("chartDensidad", [
+        {
+          etiqueta: "Histórica (26 registros)",
+          valor: pc.densidad_historica_registros_kloc,
+          clase: "purple"
+        },
+        {
+          etiqueta: "Reclasificada",
+          valor: pc.densidad_inspeccion,
+          clase: "good"
+        }
+      ], null, " defectos/KLOC");
+
+      // 5. ERE DE INSPECCIÓN
+      dibujarBarras("chartERE", [
+        {
+          etiqueta: "Histórico",
+          valor: pc.ere_historico_registros_h,
+          clase: "purple"
+        },
+        {
+          etiqueta: "Reclasificado",
+          valor: pc.ere_inspeccion,
+          clase: "good"
+        }
+      ], null, " defectos/h");
+
+      // 6. HORAS DE INSPECCIÓN
+      dibujarBarras("chartHorasInspeccion", [
+        {
+          etiqueta: "Horas de inspección",
+          valor: pc.horas_inspeccion,
+          clase: "purple"
+        }
+      ]);
+
+      // 7. AVANCE DEL PROYECTO
+      dibujarBarras("chartAvance",
+        pj.avance == null ? [] : [{
+          etiqueta: "Avance",
+          valor: pj.avance,
+          clase: "good"
+        }],
         100,
         " %"
       );
+
+      // 8. TAREAS FINALIZADAS Y PENDIENTES
+      dibujarBarras("chartTareas", [
+        {
+          etiqueta: "Finalizadas",
+          valor: finalizadas,
+          clase: "good"
+        },
+        {
+          etiqueta: "Pendientes",
+          valor: pendientes,
+          clase: "orange"
+        }
+      ], Math.max(1, totalTareas));
+
+      // 9. HORAS DEL PROYECTO
+      dibujarBarras("chartHorasProyecto", [
+        {
+          etiqueta: "Horas registradas",
+          valor: pj.horas_registradas,
+          clase: "purple"
+        }
+      ]);
     }
 
 
