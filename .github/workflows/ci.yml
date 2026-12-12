@@ -101,6 +101,15 @@ jobs:
           PAGES_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: python3 ci/metricas_ci.py --backend Backend --newman reportes/newman.json,reportes/newman-integracion.json --auditoria reportes/auditoria.json --jira reportes/metricas_jira.json --tabla ci/trazabilidad/hipercubo_es.csv --salida sitio
 
+      # PACS-148: generar el ICPU desde el instrumento Excel.
+      - name: Generar ICPU
+        if: always()
+        working-directory: .
+        run: |
+          python3 -m pip install openpyxl
+          python3 ci/icpu_a_json.py IEPU_LEVELUP_PACS148_v1.3.xlsx
+          cp ci/dashboard/icpu.json sitio/icpu.json
+
       - name: Guardar reportes (surefire + JaCoCo + Newman)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

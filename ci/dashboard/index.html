@@ -9,12 +9,12 @@
 :root {
   --bg:#f7f8fa; --card:#fff; --txt:#1a202c; --sub:#5a6474;
   --ok:#1f8a4c; --bad:#c53030; --line:#e2e8f0;
-  --blue:#356ac3; --purple:#805ad5; --orange:#c27803;
+  --blue:#356ac3; --purple:#805ad5; --orange:#c27803; --gray:#8a94a3;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg:#12151b; --card:#1b2029; --txt:#e8ecf2;
-    --sub:#9aa4b2; --line:#2a313d;
+    --sub:#9aa4b2; --line:#2a313d; --gray:#6f7a8a;
   }
 }
 * { box-sizing:border-box; }
@@ -64,42 +64,62 @@ th { color:var(--sub); font-weight:600; }
 .bad { color:var(--bad); font-weight:600; }
 .ok { color:var(--ok); font-weight:600; }
 a { color:inherit; }
-svg { width:100%; height:120px; display:block; }
+svg { width:100%; display:block; }
+#graf { height:auto; }
 .nota { color:var(--sub); font-size:13px; margin-bottom:10px; }
 
+.grupo {
+  font-size:12px; text-transform:uppercase; letter-spacing:.05em;
+  color:var(--sub); margin:22px 0 8px; font-weight:600;
+}
 .charts {
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-  gap:12px; margin-bottom:16px;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:12px; margin-bottom:8px; align-items:start;
 }
 .chart-card {
   background:var(--card); border:1px solid var(--line);
   border-radius:12px; padding:16px; min-width:0;
 }
+.chart-card.ancho { grid-column:1 / -1; }
 .chart-card h2 { font-size:15px; margin:0 0 6px; }
-.chart-note { color:var(--sub); font-size:12px; margin-bottom:12px; }
-.bar-list { display:flex; flex-direction:column; gap:10px; }
+.chart-note { color:var(--sub); font-size:12px; margin-bottom:14px; }
+.bar-list { display:flex; flex-direction:column; gap:12px; }
 .bar-row {
   display:grid;
-  grid-template-columns:minmax(90px,38%) 1fr auto;
-  align-items:center; gap:9px; font-size:12px;
+  grid-template-columns:1fr auto;
+  align-items:baseline; gap:5px 10px; font-size:12px;
 }
+.bar-row .bar-track { grid-column:1 / -1; grid-row:2; }
 .bar-label { overflow-wrap:anywhere; }
 .bar-track {
+  position:relative;
   height:11px; background:var(--line);
-  border-radius:20px; overflow:hidden;
+  border-radius:20px;
 }
-.bar-fill { height:100%; border-radius:20px; background:var(--blue); }
+.bar-fill { height:100%; border-radius:20px; background:var(--blue); min-width:3px; }
 .bar-fill.good { background:var(--ok); }
 .bar-fill.bad { background:var(--bad); }
 .bar-fill.purple { background:var(--purple); }
 .bar-fill.orange { background:var(--orange); }
+.bar-fill.gray { background:var(--gray); }
+.bar-meta {
+  position:absolute; top:-4px; bottom:-4px; width:2px;
+  background:var(--txt); opacity:.75;
+}
+.meta-leyenda { color:var(--sub); font-size:12px; margin-top:12px; }
+.meta-leyenda + .meta-leyenda { margin-top:4px; }
+.meta-leyenda::before {
+  content:""; display:inline-block; width:2px; height:11px;
+  background:var(--txt); opacity:.75; margin-right:6px; vertical-align:-1px;
+}
 .bar-value { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--sub); }
 .empty-chart { color:var(--sub); font-size:13px; padding:12px 0; }
+.cifra { font-size:36px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; padding:6px 0; }
+.cifra small { font-size:14px; font-weight:400; color:var(--sub); }
 
 @media(max-width:520px) {
   main { padding:18px 10px 36px; }
-  .bar-row { grid-template-columns:minmax(75px,34%) 1fr auto; gap:6px; }
   .chart-card { padding:12px; }
 }
 </style>
@@ -120,86 +140,94 @@ svg { width:100%; height:120px; display:block; }
     <div class="kpi"><div class="v" id="cobR">—</div><div class="l">Cobertura de ramas</div></div>
   </div>
 
-  <!-- GRÁFICOS -->
+  <!-- GRÁFICOS, agrupados por tema y todos dentro de la misma cuadrícula -->
+  <div class="grupo">Calidad de las pruebas unitarias (IEPU / ICPU)</div>
+  <section class="charts">
+    <div class="chart-card ancho">
+      <h2 id="tituloICPU">ICPU por dimensión</h2>
+      <div class="chart-note" id="notaICPU">Índice de calidad de las pruebas unitarias.</div>
+      <div id="chartICPU" class="bar-list"></div>
+    </div>
+  </section>
+
+  <div class="grupo">Pruebas</div>
   <section class="charts">
     <div class="chart-card">
       <h2>Cobertura del código</h2>
       <div class="chart-note">Porcentaje de instrucciones y ramas cubiertas.</div>
       <div id="chartCobertura" class="bar-list"></div>
     </div>
-
     <div class="chart-card">
       <h2>Cumplimiento del producto</h2>
-      <div class="chart-note">Por subcaracterística ISO/IEC 25010. Se omiten grupos sin verificaciones.</div>
+      <div class="chart-note">Por subcaracterística ISO/IEC 25010. Verde ≥ 80 %, naranja 50–79 %, rojo &lt; 50 %.</div>
       <div id="chartProducto" class="bar-list"></div>
     </div>
-
     <div class="chart-card">
       <h2>Resultados de Newman</h2>
       <div class="chart-note">Verificaciones aprobadas y fallidas por colección.</div>
       <div id="chartNewman" class="bar-list"></div>
     </div>
+  </section>
 
+  <div class="grupo">Defectos</div>
+  <section class="charts">
     <div class="chart-card">
       <h2>Defectos por prioridad</h2>
-      <div class="chart-note">Distribución de defectos registrados en Jira.</div>
+      <div class="chart-note">Defectos registrados en Jira.</div>
       <div id="chartPrioridad" class="bar-list"></div>
     </div>
-
     <div class="chart-card">
-      <h2>Avance del proyecto</h2>
-      <div class="chart-note">Tareas finalizadas respecto al total consultado en Jira.</div>
-      <div id="chartAvance" class="bar-list"></div>
+      <h2>Defectos abiertos y cerrados</h2>
+      <div class="chart-note">Estado de los defectos registrados en Jira.</div>
+      <div id="chartEstadoDefectos" class="bar-list"></div>
+    </div>
+    <div class="chart-card">
+      <h2>Defectos por origen</h2>
+      <div class="chart-note">Hallazgos de inspección y de pruebas.</div>
+      <div id="chartOrigenDefectos" class="bar-list"></div>
     </div>
   </section>
 
+  <div class="grupo">Inspección</div>
+  <section class="charts">
+    <div class="chart-card">
+      <h2>Densidad de inspección</h2>
+      <div class="chart-note">Hallazgos por KLOC inspeccionada: histórico (26 registros, incluye C-26 que es una observación) y reclasificado (solo defectos).</div>
+      <div id="chartDensidad" class="bar-list"></div>
+    </div>
+    <div class="chart-card">
+      <h2>ERE de inspección</h2>
+      <div class="chart-note">Hallazgos por hora de inspección: histórico y reclasificado.</div>
+      <div id="chartERE" class="bar-list"></div>
+    </div>
+    <div class="chart-card">
+      <h2>Horas de inspección</h2>
+      <div class="chart-note">Esfuerzo registrado en las tareas de inspección.</div>
+      <div id="chartHorasInspeccion"></div>
+    </div>
+  </section>
 
-<div class="chart-card">
-  <h2>Defectos abiertos y cerrados</h2>
-  <div class="chart-note">Estado de los defectos registrados en Jira.</div>
-  <div id="chartEstadoDefectos" class="bar-list"></div>
-</div>
+  <div class="grupo">Proyecto</div>
+  <section class="charts">
+    <div class="chart-card">
+      <h2>Tareas finalizadas y pendientes</h2>
+      <div class="chart-note" id="notaTareas">Tareas del proyecto, sin contar defectos.</div>
+      <div id="chartTareas" class="bar-list"></div>
+    </div>
+    <div class="chart-card">
+      <h2>Horas registradas del proyecto</h2>
+      <div class="chart-note">Esfuerzo total registrado en Jira.</div>
+      <div id="chartHorasProyecto"></div>
+    </div>
+  </section>
 
-<div class="chart-card">
-  <h2>Defectos por origen</h2>
-  <div class="chart-note">Hallazgos de inspección y de pruebas.</div>
-  <div id="chartOrigenDefectos" class="bar-list"></div>
-</div>
-
-<div class="chart-card">
-  <h2>Densidad de inspección</h2>
-  <div class="chart-note">Comparación de registros históricos y defectos reclasificados por KLOC.</div>
-  <div id="chartDensidad" class="bar-list"></div>
-</div>
-
-<div class="chart-card">
-  <h2>ERE de inspección</h2>
-  <div class="chart-note">Hallazgos por hora: histórico y reclasificado.</div>
-  <div id="chartERE" class="bar-list"></div>
-</div>
-
-<div class="chart-card">
-  <h2>Horas de inspección</h2>
-  <div class="chart-note">Esfuerzo registrado en las tareas de inspección.</div>
-  <div id="chartHorasInspeccion" class="bar-list"></div>
-</div>
-
-<div class="chart-card">
-  <h2>Tareas finalizadas y pendientes</h2>
-  <div class="chart-note">Distribución de las tareas del proyecto, excluyendo defectos.</div>
-  <div id="chartTareas" class="bar-list"></div>
-</div>
-
-<div class="chart-card">
-  <h2>Horas registradas del proyecto</h2>
-  <div class="chart-note">Esfuerzo total registrado en Jira.</div>
-  <div id="chartHorasProyecto" class="bar-list"></div>
-</div>
-
-
-  <div class="card">
-    <h2>Tendencia: pruebas fallidas en las últimas ejecuciones</h2>
-    <svg id="graf" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+  <div class="card" style="margin-top:16px">
+    <h2>Tendencia: porcentaje de pruebas fallidas por ejecución</h2>
+    <div class="nota">
+      Fallos / pruebas ejecutadas. Se usa porcentaje porque el número de pruebas cambia entre ejecuciones.
+      Pasa el cursor por un punto para ver el detalle.
+    </div>
+    <svg id="graf" viewBox="0 0 640 200" role="img" aria-label="Tendencia del porcentaje de pruebas fallidas"></svg>
   </div>
 
   <div class="card">
@@ -213,7 +241,7 @@ svg { width:100%; height:120px; display:block; }
   <div class="card">
     <h2>Pruebas de API con Newman (Seguridad e Integración)</h2>
     <div class="nota">
-      Informativo: estas fallas confirman defectos de seguridad ya registrados en Jira
+      Informativo: estas fallas confirman defectos ya registrados en Jira
       y no ponen el pipeline en rojo.
     </div>
     <div class="grid">
@@ -296,48 +324,106 @@ const numero = v =>
     ? "—"
     : Number(v).toLocaleString("es");
 
+const SIN_DATOS = '<div class="empty-chart">No hay datos disponibles para esta ejecución.</div>';
 
-function dibujarBarras(id, elementos, maximo, sufijo = "") {
+/*
+ * Barras horizontales.
+ *   elementos: [{etiqueta, valor, clase, sufijo?}]  (sufijo propio opcional por fila)
+ *   maximo:    valor que ocupa el 100 % de la barra (si es menor que un dato, se usa el dato)
+ *   sufijo:    unidad por defecto
+ *   meta:      {valor, texto} dibuja una marca vertical con la meta del indicador
+ */
+function dibujarBarras(id, elementos, maximo, sufijo = "", meta = null) {
   const contenedor = $(id);
-
-  if (!elementos || !elementos.length) {
-    contenedor.innerHTML =
-      '<div class="empty-chart">No hay datos disponibles para esta ejecución.</div>';
-    return;
-  }
-
-  const validos = elementos.filter(x =>
+  const validos = (elementos || []).filter(x =>
     x && x.valor != null && Number.isFinite(Number(x.valor))
   );
 
   if (!validos.length) {
-    contenedor.innerHTML =
-      '<div class="empty-chart">No hay datos disponibles para esta ejecución.</div>';
+    contenedor.innerHTML = SIN_DATOS;
     return;
   }
 
+  const metas = meta ? (Array.isArray(meta) ? meta : [meta]) : [];
+
   const max = Math.max(
-    1,
+    1e-9,
     Number(maximo) || 0,
+    ...metas.map(t => Number(t.valor)),
     ...validos.map(x => Number(x.valor))
   );
+
+  const marca = metas.map(t =>
+    `<div class="bar-meta" style="left:${Math.min(100, t.valor / max * 100)}%" title="${esc(t.texto)}"></div>`
+  ).join("");
 
   contenedor.innerHTML = validos.map(x => {
     const valor = Number(x.valor);
     const ancho = Math.max(0, Math.min(100, valor / max * 100));
+    const unidad = x.sufijo != null ? x.sufijo : sufijo;
 
     return `
       <div class="bar-row">
         <div class="bar-label" title="${esc(x.etiqueta)}">${esc(x.etiqueta)}</div>
         <div class="bar-track">
           <div class="bar-fill ${esc(x.clase || "")}" style="width:${ancho}%"></div>
+          ${marca}
         </div>
-        <div class="bar-value">${esc(numero(valor))}${sufijo}</div>
+        <div class="bar-value">${esc(numero(valor))}${esc(unidad)}</div>
       </div>
     `;
-  }).join("");
+  }).join("") + metas.map(t => `<div class="meta-leyenda">${esc(t.texto)}</div>`).join("");
 }
 
+/* ICPU por dimensión (viene de icpu.json, generado desde el Excel del instrumento). */
+function dibujarICPU(d) {
+  if (!d || !d.global || !Array.isArray(d.dimensiones)) {
+    $("tituloICPU").textContent = "ICPU por dimensión";
+    $("notaICPU").textContent = "Todavía no se publicó icpu.json (se genera desde el Excel del instrumento con icpu_a_json.py).";
+    $("chartICPU").innerHTML = SIN_DATOS;
+    return;
+  }
+
+  const alto = Number(d.umbrales && d.umbrales.aprobado) || 90;
+  const medio = Number(d.umbrales && d.umbrales.observaciones) || 70;
+  const redondo = v => Math.round(Number(v) * 10) / 10;
+  const clase = v => v >= alto ? "good" : (v >= medio ? "orange" : "bad");
+  const fila = (g, etiqueta) => {
+    if (g.icpu == null) return null;
+    return {
+      etiqueta: etiqueta || g.nombre,
+      valor: redondo(g.icpu),
+      clase: clase(g.icpu),
+      sufijo: ` % · ${numero(g.puntos)} de ${numero(2 * g.items_evaluables)} pts`
+    };
+  };
+
+  const g = d.global;
+  $("tituloICPU").textContent =
+    g.icpu == null
+      ? "ICPU global: sin datos"
+      : `ICPU global = ${pct(g.icpu)} · ${g.dictamen} (mínimo ${medio} %)`;
+
+  $("notaICPU").textContent =
+    `${d.estado || ""} Fuente: ${d.fuente || "Excel del instrumento"}. ` +
+    "Verde: aprobado, naranja: aprobado con observaciones, rojo: rechazado.";
+
+  dibujarBarras("chartICPU",
+    [fila(g, "Global"), ...d.dimensiones.map(x => fila(x))].filter(Boolean),
+    100, " %",
+    [
+      { valor: medio, texto: `Mínimo para «Aprobado con observaciones»: ${medio} %` },
+      { valor: alto, texto: `Mínimo para «Aprobado»: ${alto} %` }
+    ]);
+}
+
+/* Para un solo dato: un número grande, no una barra que siempre sale llena. */
+function dibujarCifra(id, valor, unidad) {
+  const v = Number(valor);
+  $(id).innerHTML = valor == null || !Number.isFinite(v)
+    ? SIN_DATOS
+    : `<div class="cifra">${esc(numero(v))} <small>${esc(unidad)}</small></div>`;
+}
 
 function dibujarNewman(api) {
   if (!api || !Array.isArray(api.colecciones) || !api.colecciones.length) {
@@ -347,44 +433,79 @@ function dibujarNewman(api) {
   }
 
   const filas = [];
-
   api.colecciones.forEach(c => {
     const total = Number(c.aserciones) || 0;
     const fallaron = Number(c.fallaron) || 0;
-    const pasaron = Math.max(0, total - fallaron);
-
-    filas.push({
-      etiqueta: `${c.nombre} · pasaron`,
-      valor: pasaron,
-      clase: "good"
-    });
-
-    filas.push({
-      etiqueta: `${c.nombre} · fallaron`,
-      valor: fallaron,
-      clase: "bad"
-    });
+    filas.push({ etiqueta: `${c.nombre} · pasaron`, valor: Math.max(0, total - fallaron), clase: "good" });
+    filas.push({ etiqueta: `${c.nombre} · fallaron`, valor: fallaron, clase: "bad" });
   });
 
-  dibujarBarras(
-    "chartNewman",
-    filas,
-    Math.max(1, Number(api.aserciones) || 0)
-  );
+  dibujarBarras("chartNewman", filas, Math.max(1, Number(api.aserciones) || 0));
 }
 
+/* Línea de tendencia con ejes y círculos redondos (viewBox fijo, sin estirar). */
+function dibujarTendencia(h) {
+  const svg = $("graf");
+  const pts = (h || []).map(x => {
+    const xp = x.pruebas || {};
+    const total = Number(xp.total) || 0;
+    const mal = (Number(xp.fallaron) || 0) + (Number(xp.errores) || 0);
+    return { fecha: x.fecha, commit: x.commit, total, mal, tasa: total ? 100 * mal / total : 0 };
+  });
+
+  if (!pts.length) { svg.innerHTML = ""; return; }
+
+  const W = 640, H = 200, L = 46, R = 14, T = 14, B = 32;
+  const tope = Math.max(10, Math.ceil(Math.max(...pts.map(p => p.tasa)) / 10) * 10);
+  const X = i => pts.length > 1 ? L + i * (W - L - R) / (pts.length - 1) : (L + W - R) / 2;
+  const Y = v => T + (H - T - B) * (1 - v / tope);
+  const dia = f => f ? new Date(f).toLocaleDateString("es", { day: "2-digit", month: "2-digit" }) : "";
+
+  const guias = [0, tope / 2, tope].map(v => `
+    <line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)" stroke-width="1"/>
+    <text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" style="fill:var(--sub)">${v} %</text>
+  `).join("");
+
+  const marcasX = [0, pts.length - 1].filter((v, i, a) => a.indexOf(v) === i).map(i => `
+    <text x="${X(i)}" y="${H - 10}" text-anchor="${i === 0 && pts.length > 1 ? "start" : (pts.length > 1 ? "end" : "middle")}"
+      font-size="11" style="fill:var(--sub)">${dia(pts[i].fecha)}</text>
+  `).join("");
+
+  const linea = pts.map((p, i) => `${X(i)},${Y(p.tasa)}`).join(" ");
+
+  const puntos = pts.map((p, i) => `
+    <circle cx="${X(i)}" cy="${Y(p.tasa)}" r="4.5" fill="${p.mal ? "#c53030" : "#1f8a4c"}">
+      <title>${esc(dia(p.fecha))} · ${esc(p.commit)} · ${p.mal} de ${p.total} pruebas fallan (${pct(p.tasa)})</title>
+    </circle>
+  `).join("");
+
+  svg.innerHTML = `
+    ${guias}
+    <polyline points="${linea}" fill="none" stroke="#c53030" stroke-width="2.5"
+      stroke-linejoin="round" stroke-linecap="round"/>
+    ${puntos}
+    ${marcasX}
+  `;
+}
+
+const CLASE_PRIORIDAD = { Highest: "bad", High: "orange", Medium: "", Low: "gray", Lowest: "gray" };
 
 async function cargar() {
   try {
-    const [m, h] = await Promise.all([
+    const [m, h, icpu] = await Promise.all([
       fetch("metricas.json?t=" + Date.now()).then(r => {
         if (!r.ok) throw new Error("No se pudo leer metricas.json");
         return r.json();
       }),
       fetch("historial.json?t=" + Date.now())
         .then(r => r.ok ? r.json() : [])
-        .catch(() => [])
+        .catch(() => []),
+      fetch("icpu.json?t=" + Date.now())
+        .then(r => r.ok ? r.json() : null)
+        .catch(() => null)
     ]);
+
+    dibujarICPU(icpu);
 
     const p = m.pruebas || {};
     const malos = (Number(p.fallaron) || 0) + (Number(p.errores) || 0);
@@ -416,12 +537,10 @@ async function cargar() {
       </tr>
     `).join("") || '<tr><td colspan="3" class="ok">Ninguna</td></tr>';
 
-
     // HISTORIAL
     $("hist").innerHTML = h.slice().reverse().map(x => {
       const xp = x.pruebas || {};
       const fallos = (Number(xp.fallaron) || 0) + (Number(xp.errores) || 0);
-
       return `
         <tr>
           <td>${x.fecha ? new Date(x.fecha).toLocaleString("es") : "—"}</td>
@@ -436,25 +555,18 @@ async function cargar() {
     }).join("") ||
       '<tr><td colspan="7">No hay ejecuciones anteriores registradas.</td></tr>';
 
-
-    // GRÁFICO DE COBERTURA
+    // COBERTURA
     const cobertura = m.cobertura || {};
-
     dibujarBarras("chartCobertura", [
-      { etiqueta:"Instrucciones", valor:cobertura.instrucciones, clase:"good" },
-      { etiqueta:"Ramas", valor:cobertura.ramas, clase:"purple" }
+      { etiqueta: "Instrucciones", valor: cobertura.instrucciones, clase: "good" },
+      { etiqueta: "Ramas", valor: cobertura.ramas, clase: "purple" }
     ], 100, " %");
 
-
-    // MÉTRICAS DE PRODUCTO
+    // PRODUCTO
     const pr = m.producto;
-
     if (!pr || !Array.isArray(pr.por_subcaracteristica)) {
-      $("producto").innerHTML =
-        '<tr><td colspan="8">No se calculó en esta corrida.</td></tr>';
-
-      $("chartProducto").innerHTML =
-        '<div class="empty-chart">No hay métricas de producto disponibles.</div>';
+      $("producto").innerHTML = '<tr><td colspan="8">No se calculó en esta corrida.</td></tr>';
+      $("chartProducto").innerHTML = '<div class="empty-chart">No hay métricas de producto disponibles.</div>';
     } else {
       $("producto").innerHTML =
         pr.por_subcaracteristica.map(g => `
@@ -485,20 +597,19 @@ async function cargar() {
 
       const gruposProducto = pr.por_subcaracteristica
         .filter(g => g.cumplimiento != null && Number(g.verificaciones) > 0)
-        .map(g => ({
-          etiqueta: g.subcaracteristica,
-          valor: g.cumplimiento,
-          clase: Number(g.cumplimiento) >= 80 ? "good" : "orange"
-        }));
-
+        .map(g => {
+          const c = Number(g.cumplimiento);
+          return {
+            etiqueta: g.subcaracteristica,
+            valor: c,
+            clase: c >= 80 ? "good" : (c >= 50 ? "orange" : "bad")
+          };
+        });
       dibujarBarras("chartProducto", gruposProducto, 100, " %");
     }
 
-
-    
-    // MÉTRICAS DE JIRA: PROCESO Y PROYECTO
+    // MÉTRICAS DE JIRA
     const ge = m.gestion;
-
     const kpi = (v, l) => `
       <div class="kpi">
         <div class="v">${v == null ? "—" : esc(v)}</div>
@@ -507,29 +618,18 @@ async function cargar() {
     `;
 
     const graficosJira = [
-      "chartPrioridad",
-      "chartAvance",
-      "chartEstadoDefectos",
-      "chartOrigenDefectos",
-      "chartDensidad",
-      "chartERE",
-      "chartHorasInspeccion",
-      "chartTareas",
-      "chartHorasProyecto"
+      "chartPrioridad", "chartEstadoDefectos", "chartOrigenDefectos",
+      "chartDensidad", "chartERE", "chartHorasInspeccion",
+      "chartTareas", "chartHorasProyecto"
     ];
 
     if (!ge || !ge.conectado) {
-      $("gestionNota").textContent =
-        ge ? ge.motivo : "No se ejecutó en esta corrida.";
-
+      $("gestionNota").textContent = ge ? ge.motivo : "No se ejecutó en esta corrida.";
       $("gestion").innerHTML = "";
       $("gestionPrio").textContent = "";
-
       graficosJira.forEach(id => {
-        $(id).innerHTML =
-          '<div class="empty-chart">No hay datos de Jira disponibles.</div>';
+        $(id).innerHTML = '<div class="empty-chart">No hay datos de Jira disponibles.</div>';
       });
-
     } else {
       const pc = ge.proceso || {};
       const pj = ge.proyecto || {};
@@ -542,126 +642,80 @@ async function cargar() {
       const finalizadas = Number(pj.tareas_finalizadas) || 0;
       const pendientes = Math.max(0, totalTareas - finalizadas);
 
-      // INDICADORES
       $("gestion").innerHTML =
         kpi(pc.defectos_total, "Defectos registrados") +
         kpi(pc.defectos_abiertos, "Defectos abiertos") +
-        kpi(pc.densidad_inspeccion, "Densidad de inspección") +
-        kpi(pc.ere_inspeccion, "ERE de inspección") +
-        kpi(pj.avance == null ? null : pj.avance + " %", "Avance del proyecto") +
+        kpi(numero(pc.densidad_inspeccion), "Densidad de inspección (defectos/KLOC)") +
+        kpi(numero(pc.ere_inspeccion), "ERE de inspección (defectos/h)") +
+        kpi(pj.avance == null ? null : pct(pj.avance), "Avance del proyecto") +
         kpi(pj.horas_registradas, "Horas registradas");
 
       $("gestionPrio").textContent =
-        "Fuente: " + (ge.fuente || "Jira") +
-        ". " + (ge.pendientes || "");
+        "Fuente: " + (ge.fuente || "Jira") + ". " + (ge.pendientes || "");
 
-      // 1. DEFECTOS POR PRIORIDAD
-      const prioridades = Object.entries(
-        pc.defectos_por_prioridad || {}
-      ).map(([nombre, valor]) => ({
-        etiqueta: nombre,
-        valor,
-        clase: "orange"
-      }));
+      // Defectos por prioridad (color según gravedad)
+      dibujarBarras("chartPrioridad",
+        Object.entries(pc.defectos_por_prioridad || {}).map(([nombre, valor]) => ({
+          etiqueta: nombre, valor, clase: CLASE_PRIORIDAD[nombre] ?? ""
+        })));
 
-      dibujarBarras("chartPrioridad", prioridades);
-
-      // 2. DEFECTOS ABIERTOS Y CERRADOS
+      // Abiertos y cerrados
       dibujarBarras("chartEstadoDefectos", [
         { etiqueta: "Abiertos", valor: abiertos, clase: "bad" },
         { etiqueta: "Cerrados", valor: cerrados, clase: "good" }
       ], Math.max(1, totalDefectos));
 
-      // 3. DEFECTOS POR ORIGEN
+      // Por origen
       dibujarBarras("chartOrigenDefectos", [
-        {
-          etiqueta: "Inspección",
-          valor: pc.defectos_inspeccion,
-          clase: "purple"
-        },
-        {
-          etiqueta: "Pruebas",
-          valor: pc.defectos_pruebas,
-          clase: "orange"
-        }
-      ]);
+        { etiqueta: "Inspección", valor: pc.defectos_inspeccion, clase: "purple" },
+        { etiqueta: "Pruebas", valor: pc.defectos_pruebas, clase: "orange" }
+      ], Math.max(1, totalDefectos));
 
-      // 4. DENSIDAD DE INSPECCIÓN
+      // Densidad: cada fila con su propia unidad (registros ≠ defectos) y la meta del informe
       dibujarBarras("chartDensidad", [
         {
-          etiqueta: "Histórica (26 registros)",
+          etiqueta: `Histórica (${numero(pc.registros_historicos_inspeccion)} registros)`,
           valor: pc.densidad_historica_registros_kloc,
-          clase: "purple"
+          clase: "purple", sufijo: " registros/KLOC"
         },
         {
-          etiqueta: "Reclasificada",
+          etiqueta: `Reclasificada (${numero(pc.defectos_inspeccion)} defectos)`,
           valor: pc.densidad_inspeccion,
-          clase: "good"
+          clase: "good", sufijo: " defectos/KLOC"
         }
-      ], null, " defectos/KLOC");
+      ], null, "", { valor: 1, texto: "Meta del informe: menos de 1,0 por KLOC" });
 
-      // 5. ERE DE INSPECCIÓN
+      // ERE: la escala llega hasta la meta (3,0) para que se vea cuánto falta
       dibujarBarras("chartERE", [
         {
           etiqueta: "Histórico",
           valor: pc.ere_historico_registros_h,
-          clase: "purple"
+          clase: "purple", sufijo: " registros/h"
         },
         {
           etiqueta: "Reclasificado",
           valor: pc.ere_inspeccion,
-          clase: "good"
+          clase: "good", sufijo: " defectos/h"
         }
-      ], null, " defectos/h");
+      ], 3, "", { valor: 3, texto: "Meta del informe: al menos 3,0 por hora" });
 
-      // 6. HORAS DE INSPECCIÓN
-      dibujarBarras("chartHorasInspeccion", [
-        {
-          etiqueta: "Horas de inspección",
-          valor: pc.horas_inspeccion,
-          clase: "purple"
-        }
-      ]);
+      // Un solo dato: cifra grande
+      dibujarCifra("chartHorasInspeccion", pc.horas_inspeccion, "horas");
 
-      // 7. AVANCE DEL PROYECTO
-      dibujarBarras("chartAvance",
-        pj.avance == null ? [] : [{
-          etiqueta: "Avance",
-          valor: pj.avance,
-          clase: "good"
-        }],
-        100,
-        " %"
-      );
-
-      // 8. TAREAS FINALIZADAS Y PENDIENTES
+      // Tareas
+      $("notaTareas").textContent =
+        "Tareas del proyecto, sin contar defectos." +
+        (pj.avance == null ? "" : " Avance: " + pct(pj.avance) + ".");
       dibujarBarras("chartTareas", [
-        {
-          etiqueta: "Finalizadas",
-          valor: finalizadas,
-          clase: "good"
-        },
-        {
-          etiqueta: "Pendientes",
-          valor: pendientes,
-          clase: "orange"
-        }
+        { etiqueta: "Finalizadas", valor: finalizadas, clase: "good" },
+        { etiqueta: "Pendientes", valor: pendientes, clase: "orange" }
       ], Math.max(1, totalTareas));
 
-      // 9. HORAS DEL PROYECTO
-      dibujarBarras("chartHorasProyecto", [
-        {
-          etiqueta: "Horas registradas",
-          valor: pj.horas_registradas,
-          clase: "purple"
-        }
-      ]);
+      dibujarCifra("chartHorasProyecto", pj.horas_registradas, "horas");
     }
 
-
-    // MÉTRICAS NEWMAN
+    // NEWMAN
     const api = m.api;
-
     $("apiReq").textContent = api ? numero(api.peticiones) : "—";
     $("apiTot").textContent = api ? numero(api.aserciones) : "—";
     $("apiOk").textContent = api ? numero(api.pasaron) : "—";
@@ -689,58 +743,18 @@ async function cargar() {
 
     dibujarNewman(api);
 
+    // TENDENCIA
+    dibujarTendencia(h);
 
-    // TENDENCIA DE FALLOS
-    const vals = h.map(x => {
-      const xp = x.pruebas || {};
-      return (Number(xp.fallaron) || 0) + (Number(xp.errores) || 0);
-    });
-
-    if (vals.length) {
-      const max = Math.max(1, ...vals);
-
-      const pts = vals.map((v, i) =>
-        `${vals.length > 1 ? i * 600 / (vals.length - 1) : 300},${110 - v / max * 100}`
-      ).join(" ");
-
-      const puntos = vals.map((v, i) => {
-        const x = vals.length > 1 ? i * 600 / (vals.length - 1) : 300;
-        const y = 110 - v / max * 100;
-
-        return `
-          <circle cx="${x}" cy="${y}" r="4"
-            fill="${v ? "#c53030" : "#1f8a4c"}">
-            <title>${v} fallo(s)</title>
-          </circle>
-        `;
-      }).join("");
-
-      $("graf").innerHTML = `
-        <polyline points="${pts}" fill="none"
-          stroke="#c53030" stroke-width="2.5"
-          vector-effect="non-scaling-stroke"/>
-        ${puntos}
-      `;
-    } else {
-      $("graf").innerHTML = "";
-    }
-
-
-    // AUDITORÍA A8
+    // AUDITOR A8
     const au = m.auditoria;
-
-    const et = {
-      ok:["ok","OK"],
-      advertencia:["","Advertencia"],
-      falla:["bad","Falla"]
-    };
+    const et = { ok: ["ok", "OK"], advertencia: ["", "Advertencia"], falla: ["bad", "Falla"] };
 
     $("auditoria").innerHTML = !au
       ? '<tr><td colspan="4">No se ejecutó en esta corrida.</td></tr>'
       : (au.verificaciones || []).map(v => {
-          const estado = et[v.estado] || ["","—"];
+          const estado = et[v.estado] || ["", "—"];
           const hallazgos = Array.isArray(v.hallazgos) ? v.hallazgos : [];
-
           return `
             <tr>
               <td>${esc(v.id)}</td>
@@ -749,7 +763,7 @@ async function cargar() {
               <td>
                 ${esc(v.detalle)}
                 ${hallazgos.length
-                  ? "<br><small>" + hallazgos.slice(0,5).map(esc).join("<br>") + "</small>"
+                  ? "<br><small>" + hallazgos.slice(0, 5).map(esc).join("<br>") + "</small>"
                   : ""}
               </td>
             </tr>
@@ -759,7 +773,6 @@ async function cargar() {
   } catch (err) {
     $("meta").textContent =
       "No se pudieron cargar las métricas. Verifica que metricas.json e historial.json estén publicados junto al dashboard.";
-
     console.error(err);
   }
 }

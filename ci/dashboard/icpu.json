@@ -1,0 +1,235 @@
+{
+  "source": "IEPU_LEVELUP_PACS148_v1.3.xlsx",
+  "generated_at": "2026-12-12T23:11:43.288799+00:00",
+  "status": "Provisional: D-03 y umbrales pendientes de validación",
+  "thresholds": {
+    "approved": 90.0,
+    "observations": 70.0
+  },
+  "dimensions": [
+    {
+      "id": "A",
+      "name": "Trazabilidad",
+      "total_items": 3,
+      "evaluable_items": 3,
+      "points": 6,
+      "max_points": 6,
+      "score_percent": 100.0,
+      "verdict": "Aprobado",
+      "items": [
+        {
+          "id": "A-01",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "A-02",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "A-03",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "Pertinencia",
+      "total_items": 3,
+      "evaluable_items": 3,
+      "points": 4,
+      "max_points": 6,
+      "score_percent": 66.67,
+      "verdict": "Rechazado",
+      "items": [
+        {
+          "id": "B-01",
+          "measure": 0.894737,
+          "measure_percent": 89.47,
+          "points": 1,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "B-02",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "B-03",
+          "measure": 0.896552,
+          "measure_percent": 89.66,
+          "points": 1,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Cobertura",
+      "total_items": 3,
+      "evaluable_items": 3,
+      "points": 3,
+      "max_points": 6,
+      "score_percent": 50.0,
+      "verdict": "Rechazado",
+      "items": [
+        {
+          "id": "C-01",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "C-02",
+          "measure": 0.85,
+          "measure_percent": 85.0,
+          "points": 1,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "C-03",
+          "measure": 0.642,
+          "measure_percent": 64.2,
+          "points": 0,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Definición y ejecución (unitarias)",
+      "total_items": 3,
+      "evaluable_items": 3,
+      "points": 4,
+      "max_points": 6,
+      "score_percent": 66.67,
+      "verdict": "Rechazado",
+      "items": [
+        {
+          "id": "D-01",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "D-02",
+          "measure": 0.387931,
+          "measure_percent": 38.79,
+          "points": 0,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "D-03",
+          "measure": null,
+          "measure_percent": null,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Manual"
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Integración (Newman/CI)",
+      "total_items": 3,
+      "evaluable_items": 3,
+      "points": 2,
+      "max_points": 6,
+      "score_percent": 33.33,
+      "verdict": "Rechazado",
+      "items": [
+        {
+          "id": "E-01",
+          "measure": 0.637931,
+          "measure_percent": 63.79,
+          "points": 0,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "E-02",
+          "measure": 0.394737,
+          "measure_percent": 39.47,
+          "points": 0,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "E-03",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Evidencia y defectos",
+      "total_items": 3,
+      "evaluable_items": 3,
+      "points": 6,
+      "max_points": 6,
+      "score_percent": 100.0,
+      "verdict": "Aprobado",
+      "items": [
+        {
+          "id": "F-01",
+          "measure": 0.941176,
+          "measure_percent": 94.12,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "F-02",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        },
+        {
+          "id": "F-03",
+          "measure": 1.0,
+          "measure_percent": 100.0,
+          "points": 2,
+          "max_points": 2,
+          "evaluation": "Calculado"
+        }
+      ]
+    }
+  ],
+  "global": {
+    "total_items": 18,
+    "evaluable_items": 18,
+    "points": 25,
+    "max_points": 36,
+    "score_percent": 69.44,
+    "verdict": "Rechazado"
+  }
+}
