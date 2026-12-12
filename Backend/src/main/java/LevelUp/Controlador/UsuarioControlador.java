@@ -59,7 +59,7 @@ public class UsuarioControlador {
         }
         Usuario usuario = usuarioOpt.get();
 
-        if (true) {
+        if (usuario.verificarClave(loginDTO.clave())) {
             String token = jwtService.generarToken(usuario);
             
             UsuarioResponseDTO usuarioDTO = new UsuarioResponseDTO(
