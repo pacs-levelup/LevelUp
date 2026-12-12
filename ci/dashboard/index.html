@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -5,35 +6,111 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estado del pipeline · LevelUp</title>
 <style>
-  :root { --bg:#f7f8fa; --card:#fff; --txt:#1a202c; --sub:#5a6474; --ok:#1f8a4c; --bad:#c53030; --line:#e2e8f0; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#12151b; --card:#1b2029; --txt:#e8ecf2; --sub:#9aa4b2; --line:#2a313d; } }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--txt); }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  .sub { color: var(--sub); font-size: 14px; margin-bottom: 20px; }
-  .estado { display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:12px; color:#fff; font-weight:600; font-size:18px; margin-bottom:16px; }
-  .estado.ok { background: var(--ok); color:#fff; } .estado.fallo { background: var(--bad); color:#fff; }
-  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:16px; }
-  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
-  .kpi .v { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .kpi .l { color: var(--sub); font-size: 13px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; overflow-x:auto; }
-  .card h2 { font-size: 15px; margin: 0 0 10px; }
-  table { width:100%; border-collapse: collapse; font-size: 13px; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align: top; }
-  th { color: var(--sub); font-weight: 600; }
-  .bad { color: var(--bad); font-weight:600; } .ok { color: var(--ok); font-weight:600; }
-  a { color: inherit; }
-  svg { width:100%; height:120px; display:block; }
-  .nota { color: var(--sub); font-size: 13px; margin-bottom: 10px; }
+:root {
+  --bg:#f7f8fa; --card:#fff; --txt:#1a202c; --sub:#5a6474;
+  --ok:#1f8a4c; --bad:#c53030; --line:#e2e8f0;
+  --blue:#356ac3; --purple:#805ad5; --orange:#c27803;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#12151b; --card:#1b2029; --txt:#e8ecf2;
+    --sub:#9aa4b2; --line:#2a313d;
+  }
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+}
+main { max-width:1180px; margin:0 auto; padding:24px 16px 48px; }
+h1 { font-size:22px; margin:0 0 4px; }
+.sub { color:var(--sub); font-size:14px; margin-bottom:20px; }
+.estado {
+  display:flex; align-items:center; gap:12px;
+  padding:16px 18px; border-radius:12px;
+  color:#fff; font-weight:600; font-size:18px;
+  margin-bottom:16px;
+}
+.estado.ok { background:var(--ok); }
+.estado.fallo { background:var(--bad); }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px; margin-bottom:16px;
+}
+.kpi {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:12px; padding:14px; min-width:0;
+}
+.kpi .v {
+  font-size:26px; font-weight:700;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+.kpi .l { color:var(--sub); font-size:13px; }
+.card {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:12px; padding:16px; margin-bottom:16px;
+  overflow-x:auto;
+}
+.card h2 { font-size:15px; margin:0 0 10px; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th,td {
+  text-align:left; padding:6px 8px;
+  border-bottom:1px solid var(--line); vertical-align:top;
+}
+th { color:var(--sub); font-weight:600; }
+.bad { color:var(--bad); font-weight:600; }
+.ok { color:var(--ok); font-weight:600; }
+a { color:inherit; }
+svg { width:100%; height:120px; display:block; }
+.nota { color:var(--sub); font-size:13px; margin-bottom:10px; }
+
+.charts {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:12px; margin-bottom:16px;
+}
+.chart-card {
+  background:var(--card); border:1px solid var(--line);
+  border-radius:12px; padding:16px; min-width:0;
+}
+.chart-card h2 { font-size:15px; margin:0 0 6px; }
+.chart-note { color:var(--sub); font-size:12px; margin-bottom:12px; }
+.bar-list { display:flex; flex-direction:column; gap:10px; }
+.bar-row {
+  display:grid;
+  grid-template-columns:minmax(90px,38%) 1fr auto;
+  align-items:center; gap:9px; font-size:12px;
+}
+.bar-label { overflow-wrap:anywhere; }
+.bar-track {
+  height:11px; background:var(--line);
+  border-radius:20px; overflow:hidden;
+}
+.bar-fill { height:100%; border-radius:20px; background:var(--blue); }
+.bar-fill.good { background:var(--ok); }
+.bar-fill.bad { background:var(--bad); }
+.bar-fill.purple { background:var(--purple); }
+.bar-fill.orange { background:var(--orange); }
+.bar-value { font-variant-numeric:tabular-nums; white-space:nowrap; color:var(--sub); }
+.empty-chart { color:var(--sub); font-size:13px; padding:12px 0; }
+
+@media(max-width:520px) {
+  main { padding:18px 10px 36px; }
+  .bar-row { grid-template-columns:minmax(75px,34%) 1fr auto; gap:6px; }
+  .chart-card { padding:12px; }
+}
 </style>
 </head>
+
 <body>
 <main>
   <h1>Estado del pipeline · LevelUp</h1>
   <div class="sub" id="meta">Cargando…</div>
   <div class="estado" id="estado">—</div>
+
   <div class="grid">
     <div class="kpi"><div class="v" id="total">—</div><div class="l">Pruebas ejecutadas</div></div>
     <div class="kpi"><div class="v" id="pasaron">—</div><div class="l">Pasaron</div></div>
@@ -42,11 +119,59 @@
     <div class="kpi"><div class="v" id="cobI">—</div><div class="l">Cobertura de instrucciones</div></div>
     <div class="kpi"><div class="v" id="cobR">—</div><div class="l">Cobertura de ramas</div></div>
   </div>
-  <div class="card"><h2>Tendencia (últimas ejecuciones): pruebas fallidas</h2><svg id="graf" viewBox="0 0 600 120" preserveAspectRatio="none"></svg></div>
-  <div class="card"><h2>Pruebas que fallan en la última ejecución</h2>
-    <table><thead><tr><th>Clase</th><th>Prueba</th><th>Mensaje</th></tr></thead><tbody id="fallidas"></tbody></table></div>
-  <div class="card"><h2>Pruebas de API con Newman (Seguridad e Integración)</h2>
-    <div class="nota">Informativo: estas fallas confirman defectos de seguridad ya registrados en Jira y no ponen el pipeline en rojo.</div>
+
+  <!-- GRÁFICOS -->
+  <section class="charts">
+    <div class="chart-card">
+      <h2>Cobertura del código</h2>
+      <div class="chart-note">Porcentaje de instrucciones y ramas cubiertas.</div>
+      <div id="chartCobertura" class="bar-list"></div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Cumplimiento del producto</h2>
+      <div class="chart-note">Por subcaracterística ISO/IEC 25010. Se omiten grupos sin verificaciones.</div>
+      <div id="chartProducto" class="bar-list"></div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Resultados de Newman</h2>
+      <div class="chart-note">Verificaciones aprobadas y fallidas por colección.</div>
+      <div id="chartNewman" class="bar-list"></div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Defectos por prioridad</h2>
+      <div class="chart-note">Distribución de defectos registrados en Jira.</div>
+      <div id="chartPrioridad" class="bar-list"></div>
+    </div>
+
+    <div class="chart-card">
+      <h2>Avance del proyecto</h2>
+      <div class="chart-note">Tareas finalizadas respecto al total consultado en Jira.</div>
+      <div id="chartAvance" class="bar-list"></div>
+    </div>
+  </section>
+
+  <div class="card">
+    <h2>Tendencia: pruebas fallidas en las últimas ejecuciones</h2>
+    <svg id="graf" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+  </div>
+
+  <div class="card">
+    <h2>Pruebas que fallan en la última ejecución</h2>
+    <table>
+      <thead><tr><th>Clase</th><th>Prueba</th><th>Mensaje</th></tr></thead>
+      <tbody id="fallidas"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Pruebas de API con Newman (Seguridad e Integración)</h2>
+    <div class="nota">
+      Informativo: estas fallas confirman defectos de seguridad ya registrados en Jira
+      y no ponen el pipeline en rojo.
+    </div>
     <div class="grid">
       <div class="kpi"><div class="v" id="apiReq">—</div><div class="l">Peticiones</div></div>
       <div class="kpi"><div class="v" id="apiTot">—</div><div class="l">Verificaciones</div></div>
@@ -54,71 +179,454 @@
       <div class="kpi"><div class="v bad" id="apiMal">—</div><div class="l">Fallaron</div></div>
     </div>
     <div class="nota" id="apiCols"></div>
-    <table><thead><tr><th>Colección</th><th>Petición</th><th>Verificación</th><th>Mensaje</th></tr></thead><tbody id="apiFallidas"></tbody></table></div>
-  <div class="card"><h2>Métricas de producto por subcaracterística (ISO/IEC 25010)</h2>
-    <div class="nota">Cada verificación (prueba JUnit o aserción de Newman) se cruza con su fila de la tabla de especificaciones ES. Cumplimiento = verificaciones que pasan / ejecutadas. Una falla es un defecto del sistema.</div>
-    <table><thead><tr><th>Característica</th><th>Subcaracterística</th><th>Filas ES</th><th>Verificaciones</th><th>Pasan</th><th>Fallan</th><th>Cumplimiento</th><th>Filas con falla</th></tr></thead><tbody id="producto"></tbody></table></div>
-  <div class="card"><h2>Métricas de proceso y proyecto (Jira)</h2>
+    <table>
+      <thead><tr><th>Colección</th><th>Petición</th><th>Verificación</th><th>Mensaje</th></tr></thead>
+      <tbody id="apiFallidas"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Métricas de producto por subcaracterística (ISO/IEC 25010)</h2>
+    <div class="nota">
+      Cada verificación (JUnit o Newman) se cruza con su fila de la tabla ES.
+      Cumplimiento = verificaciones que pasan / verificaciones ejecutadas.
+      Una falla es un defecto del sistema.
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Característica</th><th>Subcaracterística</th><th>Filas ES</th>
+          <th>Verificaciones</th><th>Pasan</th><th>Fallan</th>
+          <th>Cumplimiento</th><th>Filas con falla</th>
+        </tr>
+      </thead>
+      <tbody id="producto"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Métricas de proceso y proyecto (Jira)</h2>
     <div class="nota" id="gestionNota">Leídas de Jira en cada ejecución (solo lectura).</div>
     <div class="grid" id="gestion"></div>
-    <div class="nota" id="gestionPrio"></div></div>
-  <div class="card"><h2>Auditor determinista (A8)</h2>
-    <div class="nota">Verificaciones reproducibles sin IA: trazabilidad con la tabla ES, commits con clave de Jira, regresiones de C-12 y C-13 y enlaces.</div>
-    <table><thead><tr><th>ID</th><th>Verificación</th><th>Estado</th><th>Detalle</th></tr></thead><tbody id="auditoria"></tbody></table></div>
-  <div class="card"><h2>Historial</h2>
-    <table><thead><tr><th>Fecha</th><th>Commit</th><th>Estado</th><th>Pruebas</th><th>Fallos</th><th>Cob. instr.</th><th>API fallas</th></tr></thead><tbody id="hist"></tbody></table></div>
+    <div class="nota" id="gestionPrio"></div>
+  </div>
+
+  <div class="card">
+    <h2>Auditor determinista (A8)</h2>
+    <div class="nota">
+      Verificaciones reproducibles sin IA: trazabilidad con la tabla ES,
+      commits con clave de Jira, regresiones de C-12 y C-13 y enlaces.
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Verificación</th><th>Estado</th><th>Detalle</th></tr></thead>
+      <tbody id="auditoria"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Historial</h2>
+    <table>
+      <thead>
+        <tr><th>Fecha</th><th>Commit</th><th>Estado</th><th>Pruebas</th>
+        <th>Fallos</th><th>Cob. instr.</th><th>API fallas</th></tr>
+      </thead>
+      <tbody id="hist"></tbody>
+    </table>
+  </div>
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const pct = v => v == null ? "—" : v.toFixed(1).replace(".", ",") + " %";
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"
+}[c]));
+
+const pct = v =>
+  v == null || !Number.isFinite(Number(v))
+    ? "—"
+    : Number(v).toFixed(1).replace(".", ",") + " %";
+
+const numero = v =>
+  v == null || !Number.isFinite(Number(v))
+    ? "—"
+    : Number(v).toLocaleString("es");
+
+
+function dibujarBarras(id, elementos, maximo, sufijo = "") {
+  const contenedor = $(id);
+
+  if (!elementos || !elementos.length) {
+    contenedor.innerHTML =
+      '<div class="empty-chart">No hay datos disponibles para esta ejecución.</div>';
+    return;
+  }
+
+  const validos = elementos.filter(x =>
+    x && x.valor != null && Number.isFinite(Number(x.valor))
+  );
+
+  if (!validos.length) {
+    contenedor.innerHTML =
+      '<div class="empty-chart">No hay datos disponibles para esta ejecución.</div>';
+    return;
+  }
+
+  const max = Math.max(
+    1,
+    Number(maximo) || 0,
+    ...validos.map(x => Number(x.valor))
+  );
+
+  contenedor.innerHTML = validos.map(x => {
+    const valor = Number(x.valor);
+    const ancho = Math.max(0, Math.min(100, valor / max * 100));
+
+    return `
+      <div class="bar-row">
+        <div class="bar-label" title="${esc(x.etiqueta)}">${esc(x.etiqueta)}</div>
+        <div class="bar-track">
+          <div class="bar-fill ${esc(x.clase || "")}" style="width:${ancho}%"></div>
+        </div>
+        <div class="bar-value">${esc(numero(valor))}${sufijo}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+
+function dibujarNewman(api) {
+  if (!api || !Array.isArray(api.colecciones) || !api.colecciones.length) {
+    $("chartNewman").innerHTML =
+      '<div class="empty-chart">Newman no produjo resultados en esta ejecución.</div>';
+    return;
+  }
+
+  const filas = [];
+
+  api.colecciones.forEach(c => {
+    const total = Number(c.aserciones) || 0;
+    const fallaron = Number(c.fallaron) || 0;
+    const pasaron = Math.max(0, total - fallaron);
+
+    filas.push({
+      etiqueta: `${c.nombre} · pasaron`,
+      valor: pasaron,
+      clase: "good"
+    });
+
+    filas.push({
+      etiqueta: `${c.nombre} · fallaron`,
+      valor: fallaron,
+      clase: "bad"
+    });
+  });
+
+  dibujarBarras(
+    "chartNewman",
+    filas,
+    Math.max(1, Number(api.aserciones) || 0)
+  );
+}
+
+
 async function cargar() {
   try {
     const [m, h] = await Promise.all([
-      fetch("metricas.json?t=" + Date.now()).then(r => r.json()),
-      fetch("historial.json?t=" + Date.now()).then(r => r.json()).catch(() => [])
+      fetch("metricas.json?t=" + Date.now()).then(r => {
+        if (!r.ok) throw new Error("No se pudo leer metricas.json");
+        return r.json();
+      }),
+      fetch("historial.json?t=" + Date.now())
+        .then(r => r.ok ? r.json() : [])
+        .catch(() => [])
     ]);
-    const p = m.pruebas, malos = p.fallaron + p.errores;
-    $("meta").innerHTML = `Commit <b>${esc(m.commit)}</b> en <b>${esc(m.rama)}</b> por ${esc(m.autor)} · ${new Date(m.fecha).toLocaleString("es")} · <a href="${esc(m.ejecucion)}">ver ejecución</a> · se actualiza cada 20 s`;
-    const e = $("estado"); e.className = "estado " + m.estado;
-    e.textContent = m.estado === "ok" ? "Pipeline en verde: todas las pruebas pasan" : `Pipeline en rojo: ${malos} prueba(s) fallan`;
-    $("total").textContent = p.total; $("pasaron").textContent = p.pasaron; $("fallaron").textContent = malos;
+
+    const p = m.pruebas || {};
+    const malos = (Number(p.fallaron) || 0) + (Number(p.errores) || 0);
+
+    $("meta").innerHTML =
+      `Commit <b>${esc(m.commit)}</b> en <b>${esc(m.rama)}</b> por ${esc(m.autor)}
+      · ${m.fecha ? new Date(m.fecha).toLocaleString("es") : "Fecha no disponible"}
+      · <a href="${esc(m.ejecucion || "#")}">ver ejecución</a>
+      · se actualiza cada 20 s`;
+
+    const e = $("estado");
+    e.className = "estado " + (m.estado === "ok" ? "ok" : "fallo");
+    e.textContent = m.estado === "ok"
+      ? "Pipeline en verde: todas las pruebas pasan"
+      : `Pipeline en rojo: ${malos} prueba(s) fallan`;
+
+    $("total").textContent = numero(p.total);
+    $("pasaron").textContent = numero(p.pasaron);
+    $("fallaron").textContent = numero(malos);
     $("tasa").textContent = pct(m.tasa_fallos);
-    $("cobI").textContent = pct(m.cobertura && m.cobertura.instrucciones); $("cobR").textContent = pct(m.cobertura && m.cobertura.ramas);
-    $("fallidas").innerHTML = (m.fallidas || []).map(f => `<tr><td>${esc(f.clase)}</td><td>${esc(f.prueba)}</td><td>${esc(f.mensaje)}</td></tr>`).join("") || `<tr><td colspan="3" class="ok">Ninguna</td></tr>`;
-    $("hist").innerHTML = h.slice().reverse().map(x => `<tr><td>${new Date(x.fecha).toLocaleString("es")}</td><td>${esc(x.commit)}</td><td class="${x.estado === "ok" ? "ok" : "bad"}">${x.estado}</td><td>${x.pruebas.total}</td><td>${x.pruebas.fallaron + x.pruebas.errores}</td><td>${pct(x.cobertura && x.cobertura.instrucciones)}</td><td>${x.api ? x.api.fallaron : "—"}</td></tr>`).join("");
+    $("cobI").textContent = pct(m.cobertura && m.cobertura.instrucciones);
+    $("cobR").textContent = pct(m.cobertura && m.cobertura.ramas);
+
+    $("fallidas").innerHTML = (m.fallidas || []).map(f => `
+      <tr>
+        <td>${esc(f.clase)}</td>
+        <td>${esc(f.prueba)}</td>
+        <td>${esc(f.mensaje)}</td>
+      </tr>
+    `).join("") || '<tr><td colspan="3" class="ok">Ninguna</td></tr>';
+
+
+    // HISTORIAL
+    $("hist").innerHTML = h.slice().reverse().map(x => {
+      const xp = x.pruebas || {};
+      const fallos = (Number(xp.fallaron) || 0) + (Number(xp.errores) || 0);
+
+      return `
+        <tr>
+          <td>${x.fecha ? new Date(x.fecha).toLocaleString("es") : "—"}</td>
+          <td>${esc(x.commit)}</td>
+          <td class="${x.estado === "ok" ? "ok" : "bad"}">${esc(x.estado)}</td>
+          <td>${numero(xp.total)}</td>
+          <td>${numero(fallos)}</td>
+          <td>${pct(x.cobertura && x.cobertura.instrucciones)}</td>
+          <td>${x.api ? numero(x.api.fallaron) : "—"}</td>
+        </tr>
+      `;
+    }).join("") ||
+      '<tr><td colspan="7">No hay ejecuciones anteriores registradas.</td></tr>';
+
+
+    // GRÁFICO DE COBERTURA
+    const cobertura = m.cobertura || {};
+
+    dibujarBarras("chartCobertura", [
+      { etiqueta:"Instrucciones", valor:cobertura.instrucciones, clase:"good" },
+      { etiqueta:"Ramas", valor:cobertura.ramas, clase:"purple" }
+    ], 100, " %");
+
+
+    // MÉTRICAS DE PRODUCTO
     const pr = m.producto;
-    $("producto").innerHTML = !pr ? `<tr><td colspan="8">No se calculó en esta corrida.</td></tr>`
-      : pr.por_subcaracteristica.map(g => `<tr><td>${esc(g.caracteristica)}</td><td>${esc(g.subcaracteristica)}</td><td>${g.filas_es}</td><td>${g.verificaciones}</td><td>${g.pasan}</td><td class="${g.fallan ? "bad" : ""}">${g.fallan}</td><td class="${g.cumplimiento === 100 ? "ok" : (g.cumplimiento === null ? "" : "bad")}">${g.cumplimiento === null ? "—" : g.cumplimiento + " %"}</td><td><small>${esc(g.filas_con_falla.join(", "))}</small></td></tr>`).join("")
-        + `<tr><td colspan="2"><b>Total</b></td><td>${pr.total.filas_es}</td><td>${pr.total.verificaciones}</td><td>${pr.total.pasan}</td><td class="bad">${pr.total.fallan}</td><td><b>${pr.total.cumplimiento === null ? "—" : pr.total.cumplimiento + " %"}</b></td><td></td></tr>`;
-    const ge = m.gestion, kpi = (v, l) => `<div class="kpi"><div class="v">${v ?? "—"}</div><div class="l">${l}</div></div>`;
-    if (!ge || !ge.conectado) {
-      $("gestionNota").textContent = ge ? ge.motivo : "No se ejecutó en esta corrida.";
-      $("gestion").innerHTML = ""; $("gestionPrio").textContent = "";
+
+    if (!pr || !Array.isArray(pr.por_subcaracteristica)) {
+      $("producto").innerHTML =
+        '<tr><td colspan="8">No se calculó en esta corrida.</td></tr>';
+
+      $("chartProducto").innerHTML =
+        '<div class="empty-chart">No hay métricas de producto disponibles.</div>';
     } else {
-      const pc = ge.proceso, pj = ge.proyecto;
-      $("gestion").innerHTML = kpi(pc.defectos_total, "Defectos registrados") + kpi(pc.defectos_abiertos, "Defectos abiertos")
-        + kpi(pc.densidad_inspeccion, "Defectos / KLOC (inspección)") + kpi(pc.ere_inspeccion, "ERE inspección (defectos / hora)")
-        + kpi(pj.avance === null ? null : pj.avance + " %", "Avance del proyecto") + kpi(pj.horas_registradas, "Horas registradas");
-      $("gestionPrio").textContent = "Defectos por prioridad: " + Object.entries(pc.defectos_por_prioridad).map(([k, v]) => k + " " + v).join(" · ")
-        + ` · De inspección: ${pc.defectos_inspeccion}, de pruebas: ${pc.defectos_pruebas} · Horas de inspección: ${pc.horas_inspeccion} · Tareas: ${pj.tareas_finalizadas} de ${pj.tareas_total} finalizadas. ${ge.pendientes}`;
+      $("producto").innerHTML =
+        pr.por_subcaracteristica.map(g => `
+          <tr>
+            <td>${esc(g.caracteristica)}</td>
+            <td>${esc(g.subcaracteristica)}</td>
+            <td>${numero(g.filas_es)}</td>
+            <td>${numero(g.verificaciones)}</td>
+            <td>${numero(g.pasan)}</td>
+            <td class="${g.fallan ? "bad" : ""}">${numero(g.fallan)}</td>
+            <td class="${g.cumplimiento === 100 ? "ok" : (g.cumplimiento == null ? "" : "bad")}">
+              ${g.cumplimiento == null ? "—" : esc(g.cumplimiento) + " %"}
+            </td>
+            <td><small>${esc((g.filas_con_falla || []).join(", "))}</small></td>
+          </tr>
+        `).join("") +
+        `
+          <tr>
+            <td colspan="2"><b>Total</b></td>
+            <td>${numero(pr.total.filas_es)}</td>
+            <td>${numero(pr.total.verificaciones)}</td>
+            <td>${numero(pr.total.pasan)}</td>
+            <td class="bad">${numero(pr.total.fallan)}</td>
+            <td><b>${pr.total.cumplimiento == null ? "—" : esc(pr.total.cumplimiento) + " %"}</b></td>
+            <td></td>
+          </tr>
+        `;
+
+      const gruposProducto = pr.por_subcaracteristica
+        .filter(g => g.cumplimiento != null && Number(g.verificaciones) > 0)
+        .map(g => ({
+          etiqueta: g.subcaracteristica,
+          valor: g.cumplimiento,
+          clase: Number(g.cumplimiento) >= 80 ? "good" : "orange"
+        }));
+
+      dibujarBarras("chartProducto", gruposProducto, 100, " %");
     }
-    const au = m.auditoria, et = {ok: ["ok", "OK"], advertencia: ["", "Advertencia"], falla: ["bad", "Falla"]};
-    $("auditoria").innerHTML = !au ? `<tr><td colspan="4">No se ejecutó en esta corrida.</td></tr>`
-      : au.verificaciones.map(v => `<tr><td>${esc(v.id)}</td><td>${esc(v.nombre)}</td><td class="${et[v.estado][0]}">${et[v.estado][1]}</td><td>${esc(v.detalle)}${v.hallazgos.length ? "<br><small>" + v.hallazgos.slice(0, 5).map(esc).join("<br>") + "</small>" : ""}</td></tr>`).join("");
+
+
+    // MÉTRICAS DE JIRA
+    const ge = m.gestion;
+
+    const kpi = (v, l) => `
+      <div class="kpi">
+        <div class="v">${v == null ? "—" : esc(v)}</div>
+        <div class="l">${esc(l)}</div>
+      </div>
+    `;
+
+    if (!ge || !ge.conectado) {
+      $("gestionNota").textContent =
+        ge ? ge.motivo : "No se ejecutó en esta corrida.";
+
+      $("gestion").innerHTML = "";
+      $("gestionPrio").textContent = "";
+
+      $("chartPrioridad").innerHTML =
+        '<div class="empty-chart">No hay datos de Jira disponibles.</div>';
+
+      $("chartAvance").innerHTML =
+        '<div class="empty-chart">No hay datos de Jira disponibles.</div>';
+
+    } else {
+      const pc = ge.proceso || {};
+      const pj = ge.proyecto || {};
+
+      $("gestion").innerHTML =
+        kpi(pc.defectos_total, "Defectos registrados") +
+        kpi(pc.defectos_abiertos, "Defectos abiertos") +
+        kpi(pc.densidad_inspeccion, "Defectos / KLOC (inspección)") +
+        kpi(pc.ere_inspeccion, "ERE inspección (defectos / hora)") +
+        kpi(pj.avance == null ? null : pj.avance + " %", "Avance del proyecto") +
+        kpi(pj.horas_registradas, "Horas registradas");
+
+      $("gestionPrio").textContent =
+        "Defectos por prioridad: " +
+        Object.entries(pc.defectos_por_prioridad || {})
+          .map(([k, v]) => k + " " + v).join(" · ") +
+        ` · De inspección: ${numero(pc.defectos_inspeccion)},
+        de pruebas: ${numero(pc.defectos_pruebas)}
+        · Horas de inspección: ${numero(pc.horas_inspeccion)}
+        · Tareas: ${numero(pj.tareas_finalizadas)} de ${numero(pj.tareas_total)}
+        finalizadas. ${ge.pendientes || ""}`;
+
+      const prioridades = Object.entries(pc.defectos_por_prioridad || {})
+        .map(([k, v]) => ({
+          etiqueta:k,
+          valor:v,
+          clase:"orange"
+        }));
+
+      dibujarBarras(
+        "chartPrioridad",
+        prioridades,
+        Math.max(1, ...prioridades.map(x => Number(x.valor) || 0))
+      );
+
+      dibujarBarras(
+        "chartAvance",
+        pj.avance == null
+          ? []
+          : [{ etiqueta:"Tareas finalizadas", valor:pj.avance, clase:"good" }],
+        100,
+        " %"
+      );
+    }
+
+
+    // MÉTRICAS NEWMAN
     const api = m.api;
-    $("apiReq").textContent = api ? api.peticiones : "—"; $("apiTot").textContent = api ? api.aserciones : "—";
-    $("apiOk").textContent = api ? api.pasaron : "—"; $("apiMal").textContent = api ? api.fallaron : "—";
-    $("apiCols").innerHTML = api && api.colecciones ? api.colecciones.map(c => `<b>${esc(c.nombre)}</b>: ${c.peticiones} peticiones, ${c.fallaron} de ${c.aserciones} verificaciones fallan`).join("<br>") : "";
-    $("apiFallidas").innerHTML = !api ? `<tr><td colspan="4">No se ejecutaron en esta corrida.</td></tr>`
-      : (api.fallidas || []).map(f => `<tr><td>${esc(f.coleccion || "Seguridad")}</td><td>${esc(f.peticion)}</td><td>${esc(f.asercion)}</td><td>${esc(f.mensaje)}</td></tr>`).join("") || `<tr><td colspan="4" class="ok">Ninguna</td></tr>`;
-    const vals = h.map(x => x.pruebas.fallaron + x.pruebas.errores), max = Math.max(1, ...vals);
-    const pts = vals.map((v, i) => `${vals.length > 1 ? i * 600 / (vals.length - 1) : 300},${110 - v / max * 100}`).join(" ");
-    const puntos = vals.map((v, i) => { const x = vals.length > 1 ? i * 600 / (vals.length - 1) : 300, y = 110 - v / max * 100; return `<circle cx="${x}" cy="${y}" r="4" fill="${v ? "#c53030" : "#1f8a4c"}"><title>${v} fallo(s)</title></circle>`; }).join("");
-    $("graf").innerHTML = `<polyline points="${pts}" fill="none" stroke="#c53030" stroke-width="2.5" vector-effect="non-scaling-stroke"/>` + puntos;
-  } catch (err) { $("meta").textContent = "Todavía no hay métricas publicadas."; }
+
+    $("apiReq").textContent = api ? numero(api.peticiones) : "—";
+    $("apiTot").textContent = api ? numero(api.aserciones) : "—";
+    $("apiOk").textContent = api ? numero(api.pasaron) : "—";
+    $("apiMal").textContent = api ? numero(api.fallaron) : "—";
+
+    $("apiCols").innerHTML = api && api.colecciones
+      ? api.colecciones.map(c => `
+          <b>${esc(c.nombre)}</b>:
+          ${numero(c.peticiones)} peticiones,
+          ${numero(c.fallaron)} de ${numero(c.aserciones)} verificaciones fallan
+        `).join("<br>")
+      : "";
+
+    $("apiFallidas").innerHTML = !api
+      ? '<tr><td colspan="4">No se ejecutaron en esta corrida.</td></tr>'
+      : (api.fallidas || []).map(f => `
+          <tr>
+            <td>${esc(f.coleccion || "Seguridad")}</td>
+            <td>${esc(f.peticion)}</td>
+            <td>${esc(f.asercion)}</td>
+            <td>${esc(f.mensaje)}</td>
+          </tr>
+        `).join("") ||
+        '<tr><td colspan="4" class="ok">Ninguna</td></tr>';
+
+    dibujarNewman(api);
+
+
+    // TENDENCIA DE FALLOS
+    const vals = h.map(x => {
+      const xp = x.pruebas || {};
+      return (Number(xp.fallaron) || 0) + (Number(xp.errores) || 0);
+    });
+
+    if (vals.length) {
+      const max = Math.max(1, ...vals);
+
+      const pts = vals.map((v, i) =>
+        `${vals.length > 1 ? i * 600 / (vals.length - 1) : 300},${110 - v / max * 100}`
+      ).join(" ");
+
+      const puntos = vals.map((v, i) => {
+        const x = vals.length > 1 ? i * 600 / (vals.length - 1) : 300;
+        const y = 110 - v / max * 100;
+
+        return `
+          <circle cx="${x}" cy="${y}" r="4"
+            fill="${v ? "#c53030" : "#1f8a4c"}">
+            <title>${v} fallo(s)</title>
+          </circle>
+        `;
+      }).join("");
+
+      $("graf").innerHTML = `
+        <polyline points="${pts}" fill="none"
+          stroke="#c53030" stroke-width="2.5"
+          vector-effect="non-scaling-stroke"/>
+        ${puntos}
+      `;
+    } else {
+      $("graf").innerHTML = "";
+    }
+
+
+    // AUDITORÍA A8
+    const au = m.auditoria;
+
+    const et = {
+      ok:["ok","OK"],
+      advertencia:["","Advertencia"],
+      falla:["bad","Falla"]
+    };
+
+    $("auditoria").innerHTML = !au
+      ? '<tr><td colspan="4">No se ejecutó en esta corrida.</td></tr>'
+      : (au.verificaciones || []).map(v => {
+          const estado = et[v.estado] || ["","—"];
+          const hallazgos = Array.isArray(v.hallazgos) ? v.hallazgos : [];
+
+          return `
+            <tr>
+              <td>${esc(v.id)}</td>
+              <td>${esc(v.nombre)}</td>
+              <td class="${estado[0]}">${estado[1]}</td>
+              <td>
+                ${esc(v.detalle)}
+                ${hallazgos.length
+                  ? "<br><small>" + hallazgos.slice(0,5).map(esc).join("<br>") + "</small>"
+                  : ""}
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+  } catch (err) {
+    $("meta").textContent =
+      "No se pudieron cargar las métricas. Verifica que metricas.json e historial.json estén publicados junto al dashboard.";
+
+    console.error(err);
+  }
 }
-cargar(); setInterval(cargar, 20000);
+
+cargar();
+setInterval(cargar, 20000);
 </script>
 </body>
 </html>
